@@ -3,6 +3,7 @@
   var KEY = D.KEY;
   var LEGACY_KEYS = D.LEGACY_KEYS || [];
   var THEME_KEY = "stockflow-theme";
+  var CUSTOM_DB_URL_KEY = "stockflow-fb-url";
   var F = D.FIELDS;
   var WAREHOUSES = D.WAREHOUSES;
   var ZONES = D.ZONES || {};
@@ -14,7 +15,12 @@
   var MODELS = D.MODELS;
   var PRODUCTS = D.PRODUCTS;
 
-  /* พจนานุกรมคำย่อและคำพ้องภาษาไทย/อังกฤษ */
+  /* พิกัดฐานข้อมูล Firebase ของโปรเจกต์ stock-b79a9 (รองรับทั้งโซน Singapore และ US อัตโนมัติ) */
+  var CANDIDATE_DB_URLS = [
+    "https://stock-b79a9-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "https://stock-b79a9-default-rtdb.firebaseio.com"
+  ];
+
   var ALIAS_MAP = {
     "carrier": "cr crr แคร์เรีย แคเรีย แคร์",
     "hisense": "hs hss ไฮเซ่นส์ ไฮเซน ไฮเซ่น",
@@ -60,7 +66,7 @@
   });
 
   var seq = 0;
-  var units = load();
+  var units = loadLocalFallback();
   var editing = null;
   var view = "units";
   var whF = "";
@@ -68,6 +74,11 @@
   var autoInspectBlock = null;
   var pendingDel = null;
   var tt;
+
+  // ตัวแปร Firebase Realtime Sync
+  var dbStockRef = null;
+  var activeDbUrl = "";
+  var isCloudConnected = false;
 
   var isMobileScreen = window.innerWidth <= 680;
   var tiltX = isMobileScreen ? 22 : 28;
@@ -79,7 +90,6 @@
     return document.getElementById(i);
   }
 
-  /* ระบุชื่อโซนย่อยของล็อค (โดยเฉพาะโกดัง 2: ชั้นล่าง / ตรงกลาง / ชั้น 2) */
   function getBlockZoneName(wh, block) {
     var b = String(block || "").trim().toUpperCase();
     if (wh === "WAREHOUSE 2") {
@@ -114,7 +124,7 @@
     } catch (e) {}
   }
 
-  /* ================= DATA & STORAGE ================= */
+  /* ================= DATA & FIREBASE REALTIME SYNC ================= */
   function itemSignature(rec) {
     return F.map(function (k) {
       return String(rec[k] || "").trim().toLowerCase();
@@ -128,9 +138,11 @@
   }
 
   function consolidateRecords(rawArray) {
+    if (!Array.isArray(rawArray)) return [];
     var map = {};
     var out = [];
     rawArray.forEach(function (raw, idx) {
+      if (!raw) return;
       var o = {
         id: raw.id || Date.now() * 1000 + idx,
         qty: Math.max(1, parseInt(raw.qty, 10) || 1)
@@ -138,6 +150,7 @@
       F.forEach(function (k) {
         o[k] = String(raw[k] || "").trim();
       });
+      if (!o.wh || !o.block || !o.prod) return;
       if (o.model === "X6 Series (Inverter)") {
         o.model = "X6 Series (Inverter WiFi)";
       }
@@ -152,7 +165,7 @@
     return out;
   }
 
-  function load() {
+  function loadLocalFallback() {
     try {
       var raw = localStorage.getItem(KEY);
       if (raw) {
@@ -164,9 +177,7 @@
         if (oldRaw) {
           var oldParsed = JSON.parse(oldRaw);
           if (Array.isArray(oldParsed)) {
-            var migrated = consolidateRecords(oldParsed);
-            localStorage.setItem(KEY, JSON.stringify(migrated));
-            return migrated;
+            return consolidateRecords(oldParsed);
           }
         }
       }
@@ -174,12 +185,132 @@
     return SAMPLE.slice();
   }
 
-  function persist() {
+  function saveLocalCache() {
     try {
       localStorage.setItem(KEY, JSON.stringify(units));
     } catch (e) {}
   }
 
+  function setSyncStatus(state, label) {
+    var badge = $("syncBadge");
+    var txt = $("syncText");
+    if (!badge || !txt) return;
+    badge.className = "sync-pill " + state;
+    txt.textContent = label;
+  }
+
+  // บันทึกข้อมูลทั้งลง Local Cache และส่งขึ้น Firebase Cloud ทันที
+  function persist() {
+    saveLocalCache();
+    if (dbStockRef) {
+      dbStockRef
+        .set({
+          items: units,
+          updatedAt: Date.now()
+        })
+        .catch(function (err) {
+          console.error("Firebase write error:", err);
+          setSyncStatus("offline", "ซิงก์ติดสิทธิ์ Rules");
+          toast("บันทึกในเครื่องแล้ว (กรุณาเปิด Rules ใน Firebase เป็น true)");
+        });
+    }
+  }
+
+  // ตรวจสอบโซน URL ของ Firebase อัตโนมัติเพื่อให้เชื่อมต่อติดแน่นอน
+  function detectFirebaseUrl(callback) {
+    var savedUrl = "";
+    try {
+      savedUrl = localStorage.getItem(CUSTOM_DB_URL_KEY) || "";
+    } catch (e) {}
+
+    var listToTry = savedUrl
+      ? [savedUrl].concat(CANDIDATE_DB_URLS)
+      : CANDIDATE_DB_URLS.slice();
+
+    var idx = 0;
+    function tryNext() {
+      if (idx >= listToTry.length) {
+        callback(CANDIDATE_DB_URLS[0]);
+        return;
+      }
+      var testUrl = listToTry[idx++].replace(/\/+$/, "");
+      fetch(testUrl + "/stockflow_v4/updatedAt.json")
+        .then(function (res) {
+          if (res.status === 200 || res.status === 401) {
+            callback(testUrl);
+          } else {
+            tryNext();
+          }
+        })
+        .catch(function () {
+          tryNext();
+        });
+    }
+    tryNext();
+  }
+
+  function connectFirebase(dbUrl) {
+    if (!window.firebase) {
+      setSyncStatus("offline", "โหมดออฟไลน์");
+      return;
+    }
+
+    activeDbUrl = dbUrl.replace(/\/+$/, "");
+    setSyncStatus("connecting", "กำลังซิงก์...");
+
+    try {
+      var appName = "stockflow_" + Date.now();
+      var app = firebase.initializeApp({ databaseURL: activeDbUrl }, appName);
+      var db = app.database();
+      dbStockRef = db.ref("stockflow_v4");
+
+      // เช็คสถานะการเชื่อมต่อเซิร์ฟเวอร์แบบเรียลไทม์
+      db.ref(".info/connected").on("value", function (snap) {
+        isCloudConnected = snap.val() === true;
+        if (isCloudConnected) {
+          setSyncStatus("online", "ซิงก์เรียลไทม์");
+        } else {
+          setSyncStatus("connecting", "รอสัญญาณเน็ต...");
+        }
+      });
+
+      // ดึงและเฝ้าฟังข้อมูลเปลี่ยนแปลงแบบเรียลไทม์จากทุกเครื่อง
+      dbStockRef.on(
+        "value",
+        function (snapshot) {
+          var val = snapshot.val();
+          if (val === null) {
+            // ฐานข้อมูลเพิ่งสร้างใหม่ยังไม่มีค่า -> อัปโหลดสต็อกเริ่มต้นขึ้นไปทันที
+            dbStockRef.set({
+              items: units,
+              updatedAt: Date.now()
+            });
+          } else {
+            var remoteItems = Array.isArray(val.items)
+              ? val.items
+              : val.items
+              ? Object.values(val.items)
+              : [];
+            units = consolidateRecords(remoteItems);
+            saveLocalCache();
+            populateWarehouseSelect();
+            refreshLists();
+            render();
+          }
+          setSyncStatus("online", "ซิงก์เรียลไทม์");
+        },
+        function (err) {
+          console.error("Firebase read error:", err);
+          setSyncStatus("offline", "ตรวจค่า Rules");
+        }
+      );
+    } catch (e) {
+      console.error("Firebase init error:", e);
+      setSyncStatus("offline", "ตั้งค่าลิงก์ DB");
+    }
+  }
+
+  /* ================= HELPERS ================= */
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return {
@@ -367,7 +498,7 @@
       '<div class="kpi-card">' +
         '<div class="kpi-top"><span>สต็อกรวม</span><span class="kpi-badge">' + skuCount + ' รุ่น</span></div>' +
         '<div class="kpi-val">' + totalUnits.toLocaleString() + '<small>เครื่อง</small></div>' +
-        '<div class="kpi-sub">อัปเดตเรียลไทม์</div>' +
+        '<div class="kpi-sub">ซิงก์เรียลไทม์ทุกเครื่อง</div>' +
       '</div>' +
       '<div class="kpi-card">' +
         '<div class="kpi-top"><span>โกดัง 1</span><span class="kpi-badge">18 ล็อค</span></div>' +
@@ -386,7 +517,7 @@
       '</div>';
   }
 
-  /* ================= CAMERA & MOBILE-SAFE TOUCH 3D ================= */
+  /* ================= CAMERA & TOUCH 3D ================= */
   function getSceneScale() {
     var w = window.innerWidth;
     if (w <= 380) return 0.88;
@@ -689,7 +820,6 @@
         };
       });
 
-      // เช็คว่ามีล็อคพิเศษที่ผู้ใช้พิมพ์เพิ่มเองนอกเหนือจากผังมาตรฐานหรือไม่
       var knownBlocks = {};
       whZones.forEach(function (z) {
         z.blocks.forEach(function (b) {
@@ -1259,6 +1389,21 @@
     applyTheme(cur === "dark" ? "light" : "dark");
   };
 
+  // คลิกป้ายซิงก์เพื่อเช็คหรือเปลี่ยน URL ฐานข้อมูลได้หากจำเป็น
+  $("syncBadge").onclick = function () {
+    var input = window.prompt(
+      "ลิงก์ Firebase Realtime Database ที่เชื่อมต่ออยู่ตอนนี้ (หากต้องการเปลี่ยนโซนให้วางลิงก์แล้วกด OK):",
+      activeDbUrl || CANDIDATE_DB_URLS[0]
+    );
+    if (input && /^https:\/\/.+\.(firebasedatabase\.app|firebaseio\.com)/i.test(input.trim())) {
+      var clean = input.trim().replace(/\/+$/, "");
+      try {
+        localStorage.setItem(CUSTOM_DB_URL_KEY, clean);
+      } catch (e) {}
+      window.location.reload();
+    }
+  };
+
   $("exportCsvBtn").onclick = exportCsv;
   $("addBtn").onclick = function () { openForm(null); };
   $("fabAddBtn").onclick = function () { openForm(null); };
@@ -1517,4 +1662,9 @@
   populateWarehouseSelect();
   refreshLists();
   render();
+
+  // เริ่มต้นเชื่อมต่อ Firebase Realtime Database อัตโนมัติ
+  detectFirebaseUrl(function (resolvedUrl) {
+    connectFirebase(resolvedUrl);
+  });
 })();
