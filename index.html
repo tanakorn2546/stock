@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <title>StockFlow 3D — ระบบเช็คสต็อกและชี้พิกัดล็อคโกดังอัจฉริยะ</title>
+  <meta name="description" content="เว็บแอปเช็คสต็อกแอร์และสินค้าพร้อมผังโกดัง 3 มิติ ค้นหาด้วยตัวย่อ เพิ่มจำนวนสินค้า และชี้เป้าล็อคที่วางของอัตโนมัติ">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- แสงพื้นหลัง Ambient Glow -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- แถบเมนูด้านบนแบบ Glassmorphism -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+            <line x1="12" y1="22.08" x2="12" y2="12"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">StockFlow <span class="badge-3d">3D</span></div>
+          <div class="brand-sub">ระบบเช็คพิกัดโกดัง & ล็อคชั้นวาง</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn-ghost" id="exportCsvBtn" title="ดาวน์โหลดตารางสต็อกเป็นไฟล์ Excel CSV">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span class="hide-sm">ส่งออก CSV</span>
+        </button>
+        <button type="button" class="btn-icon-round" id="themeToggle" title="สลับโหมดสว่าง / มืด" aria-label="สลับโหมดสี">
+          <span id="themeIcon">🌙</span>
+        </button>
+        <button type="button" class="btn-primary" id="addBtn">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <span>เพิ่มสินค้าเข้าล็อค</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- แผงสรุปตัวเลขสำคัญ (KPI Bento Grid) -->
+    <section class="kpi-grid" id="kpiGrid" aria-label="ภาพรวมสต็อก"></section>
+
+    <!-- แผงค้นหาอัจฉริยะ (Smart Command Search) -->
+    <section class="search-card">
+      <div class="search-box">
+        <span class="search-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input id="q" type="search" placeholder="พิมพ์ตัวย่อเพื่อชี้จุด เช่น cr 18, hs x6, dk, mhd, inv 24k, ก1 a..." aria-label="ค้นหาสินค้าหรือล็อค" autocomplete="off">
+        <kbd class="kbd-hint" id="kbdHint">/</kbd>
+        <button type="button" id="clearBtn" class="btn-clear" hidden>ล้างคำค้น ✕</button>
+      </div>
+
+      <div class="filter-bar">
+        <div class="chips" id="chips" role="group" aria-label="กรองตามโกดัง"></div>
+        <div class="quick-tags">
+          <span class="quick-label">คำย่อใช้บ่อย:</span>
+          <button type="button" class="q-tag" data-q="hs">Hisense (hs)</button>
+          <button type="button" class="q-tag" data-q="cr">Carrier (cr)</button>
+          <button type="button" class="q-tag" data-q="inv">Inverter (inv)</button>
+          <button type="button" class="q-tag" data-q="18k">18,000 BTU</button>
+        </div>
+      </div>
+
+      <!-- แถบชี้จุดพิกัดอัตโนมัติเมื่อพิมพ์ค้นหา -->
+      <div class="locator-banner" id="locatorBanner" hidden></div>
+    </section>
+
+    <!-- ส่วนแสดงผังโกดัง 3 มิติ -->
+    <section class="map-card" aria-label="แผนผังโกดัง 3 มิติ">
+      <div class="map-header">
+        <div class="map-title-group">
+          <span class="pulse-dot"></span>
+          <div>
+            <h2 id="mapHeading">Interactive 3D Warehouse Map</h2>
+            <p class="map-sub">คลิกค้างแล้วลากเมาส์เพื่อหมุนผัง 3 มิติ หรือคลิกที่ตู้ล็อคเพื่อเจาะดูชั้นวาง</p>
+          </div>
+          <span id="activeBlockBadge" class="active-lock-badge" hidden></span>
+        </div>
+
+        <div class="camera-dock">
+          <button type="button" id="rotLeft" title="หมุนซ้าย">⟲</button>
+          <button type="button" id="rotReset" class="cam-active" title="มุมมอง 3D มาตรฐาน">3D Isometric</button>
+          <button type="button" id="rotTop" title="มุมมองแปลนด้านบน">2D Top</button>
+          <button type="button" id="rotRight" title="หมุนขวา">⟳</button>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span><i class="lg lg-hit"></i> พิกัดที่ค้นพบ (ชี้เป้าอัตโนมัติ)</span>
+          <span><i class="lg lg-stock"></i> มีสินค้าในล็อค</span>
+          <span><i class="lg lg-empty"></i> ล็อคว่าง</span>
+        </div>
+        <span class="drag-tip">🖱️ ลากเพื่อหมุนมุมมองได้</span>
+      </div>
+
+      <div class="viewport-3d" id="viewport3d">
+        <div class="scene-3d" id="scene3d"></div>
+      </div>
+
+      <!-- ตู้จำลองชั้นวางย่อย 3 มิติ -->
+      <div class="rack-inspector" id="rackInspector" hidden></div>
+    </section>
+
+    <!-- ส่วนรายการสินค้า -->
+    <section class="inventory-section">
+      <div class="tools">
+        <div class="count-wrap">
+          <span id="count" class="count-text"></span>
+          <button type="button" class="clear-lock-btn" id="clearBlockBtn" hidden>✕ ยกเลิกกรองล็อค</button>
+        </div>
+        <div class="seg" role="group" aria-label="มุมมองรายการ">
+          <button type="button" id="vUnits" aria-pressed="true">แยกตามล็อค / ชั้นวาง</button>
+          <button type="button" id="vSum" aria-pressed="false">สรุปรวมตามรุ่นสินค้า</button>
+        </div>
+      </div>
+
+      <div id="list" class="inventory-list"></div>
+    </section>
+  </main>
+
+  <!-- หน้าต่าง Modal เพิ่ม / แก้ไขสินค้า (Modern Backdrop Modal) -->
+  <div class="modal-backdrop" id="formModal" hidden>
+    <form class="modal-card" id="form" onsubmit="return false">
+      <div class="modal-head">
+        <div>
+          <span class="modal-eyebrow">จัดการข้อมูลคลังสินค้า</span>
+          <h2 id="formTitle">เพิ่มสินค้าเข้าล็อคโกดัง</h2>
+        </div>
+        <button type="button" class="btn-icon-round" id="cancelTop" aria-label="ปิดหน้าต่าง">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="form-section-label">📍 พิกัดจัดเก็บ (Location)</div>
+        <div class="grid-3">
+          <div>
+            <label for="f_wh">โกดัง <span class="req">*</span></label>
+            <select id="f_wh"></select>
+          </div>
+          <div>
+            <label for="f_block">ล็อค / Block <span class="req">*</span></label>
+            <input id="f_block" list="dl_block" placeholder="เช่น A, Solar A, 2A" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_shelf">ชั้นวาง (Shelf) <span class="req">*</span></label>
+            <input id="f_shelf" list="dl_shelf" placeholder="เช่น L1, R1, 1" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-section-label">📦 ข้อมูลสินค้าและจำนวน (Product & Quantity)</div>
+        <div class="grid-3">
+          <div>
+            <label for="f_grp">กลุ่มสินค้า</label>
+            <input id="f_grp" list="dl_grp" placeholder="เช่น แอร์, โซล่าเซลล์" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_type">ประเภท</label>
+            <input id="f_type" list="dl_type" placeholder="เลือกหรือพิมพ์ประเภท" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_brand">ยี่ห้อ</label>
+            <input id="f_brand" list="dl_brand" placeholder="เลือกหรือพิมพ์ยี่ห้อ" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_model">รุ่น (Series)</label>
+            <input id="f_model" list="dl_model" placeholder="เลือกหรือพิมพ์รุ่น" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_prod">รหัสสินค้า / BTU <span class="req">*</span></label>
+            <input id="f_prod" list="dl_prod" placeholder="เลือกรหัสสินค้า / BTU" autocomplete="off">
+          </div>
+          <div>
+            <label for="f_qty">จำนวน (เครื่อง / ชิ้น)</label>
+            <div class="qty-stepper">
+              <button type="button" id="qtyMinus" aria-label="ลดจำนวน">−</button>
+              <input id="f_qty" type="number" min="1" step="1" value="1" inputmode="numeric">
+              <button type="button" id="qtyPlus" aria-label="เพิ่มจำนวน">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <datalist id="dl_block"></datalist>
+      <datalist id="dl_shelf"></datalist>
+      <datalist id="dl_grp"></datalist>
+      <datalist id="dl_type"></datalist>
+      <datalist id="dl_brand"></datalist>
+      <datalist id="dl_model"></datalist>
+      <datalist id="dl_prod"></datalist>
+
+      <div class="modal-foot">
+        <button type="button" class="btn-ghost" id="cancel">ยกเลิก</button>
+        <button type="button" class="btn-primary" id="save">บันทึกลงล็อค</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
