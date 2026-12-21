@@ -2,8 +2,8 @@
 <html lang="th">
 <head>
   <meta charset="utf-8">
-  <title>StockFlow 3D — เช็คสต็อก & พิกัดล็อคโกดัง</title>
-  <meta name="description" content="เว็บแอปเช็คสต็อกแอร์และสินค้าพร้อมผังโกดัง 3 มิติ รองรับมือถือ ค้นหาด้วยตัวย่อ และชี้เป้าล็อคอัตโนมัติ">
+  <title>StockFlow 3D — เช็คสต็อก & พิกัดล็อคโกดัง (Realtime)</title>
+  <meta name="description" content="เว็บแอปเช็คสต็อกแอร์และสินค้าพร้อมผังโกดัง 3 มิติ ซิงก์ข้อมูลเรียลไทม์ผ่าน Firebase รองรับมือถือ ค้นหาด้วยตัวย่อ">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,7 +17,7 @@
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
 
-  <!-- แถบเมนูด้านบน รองรับ Safe Area ของมือถือ -->
+  <!-- แถบเมนูด้านบน -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -29,8 +29,14 @@
           </svg>
         </div>
         <div>
-          <div class="brand-name">StockFlow <span class="badge-3d">3D</span></div>
-          <div class="brand-sub">เช็คพิกัดโกดัง & ล็อคชั้นวาง</div>
+          <div class="brand-name">
+            StockFlow <span class="badge-3d">3D</span>
+            <button type="button" class="sync-pill connecting" id="syncBadge" title="คลิกเพื่อดูหรือตั้งค่าลิงก์ฐานข้อมูล Firebase">
+              <span class="sync-dot"></span>
+              <span id="syncText">กำลังเชื่อมต่อ...</span>
+            </button>
+          </div>
+          <div class="brand-sub">เช็คพิกัดโกดัง & ซิงก์สต็อกเรียลไทม์ทุกเครื่อง</div>
         </div>
       </div>
 
@@ -51,16 +57,16 @@
   </header>
 
   <main class="container">
-    <!-- แผงสรุปตัวเลขสำคัญ (KPI Grid: 2 คอลัมน์บนมือถือ / 4 คอลัมน์บนคอม) -->
+    <!-- แผงสรุปตัวเลขสำคัญ -->
     <section class="kpi-grid" id="kpiGrid" aria-label="ภาพรวมสต็อก"></section>
 
-    <!-- แผงค้นหาอัจฉริยะ (Sticky บนมือถือเวลาเลื่อนหาของ) -->
+    <!-- แผงค้นหาอัจฉริยะ -->
     <section class="search-card">
       <div class="search-box">
         <span class="search-icon" aria-hidden="true">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </span>
-        <input id="q" type="search" enterkeyhint="search" placeholder="ค้นตัวย่อ เช่น cr 18, hs x6, dk, inv 24k..." aria-label="ค้นหาสินค้าหรือล็อค" autocomplete="off">
+        <input id="q" type="search" enterkeyhint="search" placeholder="ค้นตัวย่อ เช่น cr 18, hs x6, dk, inv 24k, ก2 ชั้น2..." aria-label="ค้นหาสินค้าหรือล็อค" autocomplete="off">
         <kbd class="kbd-hint" id="kbdHint">/</kbd>
         <button type="button" id="clearBtn" class="btn-clear" hidden aria-label="ล้างคำค้น">✕ ล้าง</button>
       </div>
@@ -126,7 +132,6 @@
           <div class="scene-3d" id="scene3d"></div>
         </div>
 
-        <!-- ตู้จำลองชั้นวางย่อย 3 มิติ -->
         <div class="rack-inspector" id="rackInspector" hidden></div>
       </div>
     </section>
@@ -148,7 +153,7 @@
     </section>
   </main>
 
-  <!-- ปุ่มลอยเพิ่มสินค้าสำหรับมือถือ (Mobile FAB) -->
+  <!-- ปุ่มลอยเพิ่มสินค้าสำหรับมือถือ -->
   <button type="button" class="fab-add" id="fabAddBtn" aria-label="เพิ่มสินค้าเข้าล็อค">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
     <span>เพิ่มสินค้า</span>
@@ -160,7 +165,7 @@
       <div class="sheet-handle" aria-hidden="true"></div>
       <div class="modal-head">
         <div>
-          <span class="modal-eyebrow">จัดการข้อมูลคลังสินค้า</span>
+          <span class="modal-eyebrow">จัดการข้อมูลคลังสินค้า (ซิงก์ออนไลน์ทันที)</span>
           <h2 id="formTitle">เพิ่มสินค้าเข้าล็อคโกดัง</h2>
         </div>
         <button type="button" class="btn-icon-round" id="cancelTop" aria-label="ปิดหน้าต่าง">✕</button>
@@ -175,7 +180,7 @@
           </div>
           <div>
             <label for="f_block">ล็อค / Block <span class="req">*</span></label>
-            <input id="f_block" list="dl_block" placeholder="เช่น A, 2A" autocomplete="off">
+            <input id="f_block" list="dl_block" placeholder="เช่น A, AA, 2A" autocomplete="off">
           </div>
           <div>
             <label for="f_shelf">ชั้นวาง (Shelf) <span class="req">*</span></label>
@@ -233,6 +238,9 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Firebase Realtime Database SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
