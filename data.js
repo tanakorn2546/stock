@@ -6,15 +6,59 @@ window.WAREHOUSE_DATA = {
   // 1. โกดัง
   WAREHOUSES: ["WAREHOUSE 1", "WAREHOUSE 2"],
 
-  // 2. ล็อค / Block ชั้นวาง (แยกตามโกดัง)
+  // โครงสร้างโซนสำหรับวาดผัง 3 มิติให้ตรงพื้นที่จริง
+  ZONES: {
+    "WAREHOUSE 1": [
+      {
+        id: "wh1-std",
+        label: "โซนล็อคมาตรฐาน (A – L)",
+        gridClass: "",
+        blocks: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L"]
+      },
+      {
+        id: "wh1-solar",
+        label: "โซน Solar Cell",
+        gridClass: "solar-grid",
+        blocks: ["Solar A", "Solar Aiko", "Solar B", "Solar C", "Solar D", "Solar Jinko"]
+      }
+    ],
+    "WAREHOUSE 2": [
+      {
+        id: "wh2-upper",
+        label: "ชั้น 2 (2A – 2N)",
+        gridClass: "upper-grid",
+        isUpperDeck: true,
+        blocks: ["2A", "2B", "2C", "2D", "2E", "2F", "2G", "2H", "2I", "2J", "2K", "2L", "2M", "2N"]
+      },
+      {
+        id: "wh2-center",
+        label: "โซนตรงกลาง (AA – HH)",
+        gridClass: "center-grid",
+        isCenterZone: true,
+        blocks: ["AA", "BB", "CC", "DD", "EE", "FF", "GG", "HH"]
+      },
+      {
+        id: "wh2-ground",
+        label: "ชั้นล่าง (A – O)",
+        gridClass: "ground-grid",
+        blocks: ["A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O"]
+      }
+    ]
+  },
+
+  // 2. ล็อค / Block ชั้นวางทั้งหมด (สำหรับช่องตัวเลือก Datalist)
   BLOCKS: {
     "WAREHOUSE 1": [
       "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L",
       "Solar A", "Solar Aiko", "Solar B", "Solar C", "Solar D", "Solar Jinko"
     ],
     "WAREHOUSE 2": [
-      "Center", "2A", "2B", "2C", "2D", "2E", "2F", "2G", "2H", "2I", "2J", "2K", "2L", "2M", "2N",
-      "A", "B", "C"
+      // ชั้นล่าง
+      "A", "B", "C", "D", "E", "F", "G", "H", "I", "J", "K", "L", "M", "N", "O",
+      // ตรงกลาง
+      "AA", "BB", "CC", "DD", "EE", "FF", "GG", "HH",
+      // ชั้น 2
+      "2A", "2B", "2C", "2D", "2E", "2F", "2G", "2H", "2I", "2J", "2K", "2L", "2M", "2N"
     ]
   },
 
@@ -49,263 +93,132 @@ window.WAREHOUSE_DATA = {
 
   // 6. ยี่ห้อ
   BRANDS: [
-    "Aufit by Aux",
-    "AUX",
-    "Candy",
-    "Carrier",
-    "Central",
-    "Daikin",
-    "Haier",
-    "Hisense",
-    "LG",
-    "Midea",
-    "Mitsubishi Electric",
-    "Mitsubishi Heavy Duty",
-    "Saijo Denki",
-    "Samsung",
-    "TCL",
-    "Toshiba"
+    "Aufit by Aux", "AUX", "Candy", "Carrier", "Central", "Daikin",
+    "Haier", "Hisense", "LG", "Midea", "Mitsubishi Electric",
+    "Mitsubishi Heavy Duty", "Saijo Denki", "Samsung", "TCL", "Toshiba"
   ],
 
   // 7. รุ่น (ผูกตามยี่ห้อ)
   MODELS: {
-    "Toshiba": [
-      "Inverter",
-      "Magic Cool Plus (Fix Speed)"
-    ],
+    "Toshiba": ["Inverter", "Magic Cool Plus (Fix Speed)"],
     "TCL": [
-      "BreezeIN (Inverter WiFi)",
-      "BreezeIN Premium (Inverter WiFi)",
-      "F1 (Inverter)",
-      "Fresh in 2.0 (Inverter WiFi)",
-      "iFFALCON (Inverter)",
-      "MFS Series Miracle (Fix Speed)",
-      "SaveIN (Inverter)",
-      "T-PRO S (Inverter WiFi)",
-      "T-PRO WD ★ (Inverter WiFi)",
-      "VoxIN Series (Inverter WiFi)",
-      "WDX Series Elite AI (Inverter)",
-      "XAL (Inverter)"
+      "BreezeIN (Inverter WiFi)", "BreezeIN Premium (Inverter WiFi)", "F1 (Inverter)",
+      "Fresh in 2.0 (Inverter WiFi)", "iFFALCON (Inverter)", "MFS Series Miracle (Fix Speed)",
+      "SaveIN (Inverter)", "T-PRO S (Inverter WiFi)", "T-PRO WD ★ (Inverter WiFi)",
+      "VoxIN Series (Inverter WiFi)", "WDX Series Elite AI (Inverter)", "XAL (Inverter)"
     ],
-    "Samsung": [
-      "Eco (Inverter)"
-    ],
+    "Samsung": ["Eco (Inverter)"],
     "Saijo Denki": [
-      "PM 2.5 Killer (FixSpeed)",
-      "PM 2.5 Killer (Inverter)",
-      "Smart Cool SWG (FixSpeed)",
-      "Sure (Inverter)",
-      "Turbo A.P.S. (Fix Speed)"
+      "PM 2.5 Killer (FixSpeed)", "PM 2.5 Killer (Inverter)",
+      "Smart Cool SWG (FixSpeed)", "Sure (Inverter)", "Turbo A.P.S. (Fix Speed)"
     ],
     "Mitsubishi Heavy Duty": [
-      "CXV (Fix Speed)",
-      "CYV (Fix Speed)",
-      "YA-W1 Series FUYU (Inverter)",
-      "YYM Series HARU (Inverter)",
-      "YYP Series HOSHI (Inverter)",
-      "YYS Series YUKI (Inverter)"
+      "CXV (Fix Speed)", "CYV (Fix Speed)", "YA-W1 Series FUYU (Inverter)",
+      "YYM Series HARU (Inverter)", "YYP Series HOSHI (Inverter)", "YYS Series YUKI (Inverter)"
     ],
     "Mitsubishi Electric": [
-      "GZ Series (Inverter)",
-      "JY Series (Inverter)",
-      "KA Series (Inverter)",
-      "KY Series HAPPY (Inverter)",
-      "XY Series (Inverter)"
+      "GZ Series (Inverter)", "JY Series (Inverter)", "KA Series (Inverter)",
+      "KY Series HAPPY (Inverter)", "XY Series (Inverter)"
     ],
     "Midea": [
-      "All EASY Pro (Inverter)",
-      "Celest Series (Inverter)",
-      "ECO EASY 2 (Inverter)",
-      "ICY EASY (Inverter)",
-      "mPro EASY (Inverter)",
-      "NUMEN Series (Inverter)",
-      "Storm Easy (Fix Speed)",
-      "TORNADO EASY (Fix Speed)"
+      "All EASY Pro (Inverter)", "Celest Series (Inverter)", "ECO EASY 2 (Inverter)",
+      "ICY EASY (Inverter)", "mPro EASY (Inverter)", "NUMEN Series (Inverter)",
+      "Storm Easy (Fix Speed)", "TORNADO EASY (Fix Speed)"
     ],
-    "LG": [
-      "IKR Series (Inverter)",
-      "ISB Series (Inverter)",
-      "ISC Series (Inverter)",
-      "S Series (Inverter)"
-    ],
-    "Haier": [
-      "CQ Series (Fix Speed)",
-      "QEM Series (Fix Speed)",
-      "VQ Series (Inverter)",
-      "VRWA Series (Inverter)"
-    ],
+    "LG": ["IKR Series (Inverter)", "ISB Series (Inverter)", "ISC Series (Inverter)", "S Series (Inverter)"],
+    "Haier": ["CQ Series (Fix Speed)", "QEM Series (Fix Speed)", "VQ Series (Inverter)", "VRWA Series (Inverter)"],
     "Daikin": [
-      "FAVF (Inverter)",
-      "FTKB-AV2S (Inverter)",
-      "FTKB-ZV2S (Inverter)",
-      "FTKE (Inverter)",
-      "FTKF (Inverter)",
-      "FTKM (Inverter WiFi)",
-      "FTKQ (Inverter)",
-      "FTKZ (Inverter WiFi)",
-      "FTM Smash II (Fix Speed)"
+      "FAVF (Inverter)", "FTKB-AV2S (Inverter)", "FTKB-ZV2S (Inverter)",
+      "FTKE (Inverter)", "FTKF (Inverter)", "FTKM (Inverter WiFi)",
+      "FTKQ (Inverter)", "FTKZ (Inverter WiFi)", "FTM Smash II (Fix Speed)"
     ],
-    "Central": [
-      "IVJS Series (Inverter)",
-      "IVM Series (Inverter)",
-      "JSFE Series (Fix Speed)",
-      "MFE Series (Fix Speed)"
-    ],
+    "Central": ["IVJS Series (Inverter)", "IVM Series (Inverter)", "JSFE Series (Fix Speed)", "MFE Series (Fix Speed)"],
     "Carrier": [
-      "Copper 10 (Inverter)",
-      "Copper 11 (Inverter WiFi)",
-      "Copper 7 (Fix Speed)",
-      "Copper 8 (Fix Speed)",
-      "COPPER ION (Inverter WiFi)",
-      "I on 10 (Inverter)",
-      "I on 7 (Fix Speed)",
-      "ION Strike (Inverter)",
-      "TECH S (Fix Speed)",
-      "TECH V (Inverter)",
-      "X-Inverter Plus (ขาว)",
-      "X-Inverter Plus (ชมพู)",
-      "X-Inverter Plus (ดำ)",
-      "X-Inverter Plus (ส้ม)",
-      "X-Inverter Plus (เขียว)"
+      "Copper 10 (Inverter)", "Copper 11 (Inverter WiFi)", "Copper 7 (Fix Speed)",
+      "Copper 8 (Fix Speed)", "COPPER ION (Inverter WiFi)", "I on 10 (Inverter)",
+      "I on 7 (Fix Speed)", "ION Strike (Inverter)", "TECH S (Fix Speed)", "TECH V (Inverter)",
+      "X-Inverter Plus (ขาว)", "X-Inverter Plus (ชมพู)", "X-Inverter Plus (ดำ)",
+      "X-Inverter Plus (ส้ม)", "X-Inverter Plus (เขียว)"
     ],
-    "Candy": [
-      "Fix Speed",
-      "Inverter"
-    ],
-    "AUX": [
-      "MA , C Series (Inverter)",
-      "MA-3S Series (Inverter) ★★★",
-      "ME Series (Inverter) ★",
-      "CA Series (Inverter)"
-    ],
-    "Aufit by Aux": [
-      "NEO COOL (Inverter)"
-    ],
+    "Candy": ["Fix Speed", "Inverter"],
+    "AUX": ["MA , C Series (Inverter)", "MA-3S Series (Inverter) ★★★", "ME Series (Inverter) ★", "CA Series (Inverter)"],
+    "Aufit by Aux": ["NEO COOL (Inverter)"],
     "Hisense": [
-      "CE Series (Inverter)",
-      "DJ Series (Fix Speed)",
-      "KC Series (Inverter)",
-      "KD Series (Inverter)",
-      "LB Series (Inverter)",
-      "TG Series (Inverter)",
-      "UA series (Inverter)",
-      "X6 Series (Inverter WiFi)"
+      "CE Series (Inverter)", "DJ Series (Fix Speed)", "KC Series (Inverter)",
+      "KD Series (Inverter)", "LB Series (Inverter)", "TG Series (Inverter)",
+      "UA series (Inverter)", "X6 Series (Inverter WiFi)"
     ]
   },
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
-    "Carrier|X-Inverter Plus (ชมพู)": [
-      "TVAB030-P-I 27300 BTU (ท่อ 3/5)"
-    ],
+    "Carrier|X-Inverter Plus (ชมพู)": ["TVAB030-P-I 27300 BTU (ท่อ 3/5)"],
     "Carrier|X-Inverter Plus (ขาว)": [
-      "TVAB010A-W-I 9200 BTU (ท่อ 2/3)",
-      "TVAB013A-W-I 12200 BTU (ท่อ 2/3)",
-      "TVAB016-W-I 15000 BTU (ท่อ 2/4)",
-      "TVAB018-W-I 18000 BTU (ท่อ 2/4)",
-      "TVAB024-W-I 20400 BTU (ท่อ 2/4)",
-      "TVAB028A-W-I 25200 BTU (ท่อ 2/4)",
-      "TVAB030A-W-I 27300 BTU (ท่อ 3/5)",
-      "TVAB033B-W-I 30000 BTU (ท่อ 3/5)",
+      "TVAB010A-W-I 9200 BTU (ท่อ 2/3)", "TVAB013A-W-I 12200 BTU (ท่อ 2/3)",
+      "TVAB016-W-I 15000 BTU (ท่อ 2/4)", "TVAB018-W-I 18000 BTU (ท่อ 2/4)",
+      "TVAB024-W-I 20400 BTU (ท่อ 2/4)", "TVAB028A-W-I 25200 BTU (ท่อ 2/4)",
+      "TVAB030A-W-I 27300 BTU (ท่อ 3/5)", "TVAB033B-W-I 30000 BTU (ท่อ 3/5)",
       "TVAB036B-I 36000 BTU (ท่อ 3/5)"
     ],
     "Carrier|TECH V (Inverter)": [
-      "NVAA010 9000 BTU (ท่อ 2/3)",
-      "NVAA013 12000 BTU (ท่อ 2/3)",
-      "NVAA018 18000 BTU (ท่อ 2/4)",
-      "NVAA024 24500 BTU (ท่อ 3/5)"
+      "NVAA010 9000 BTU (ท่อ 2/3)", "NVAA013 12000 BTU (ท่อ 2/3)",
+      "NVAA018 18000 BTU (ท่อ 2/4)", "NVAA024 24500 BTU (ท่อ 3/5)"
     ],
     "Carrier|TECH S (Fix Speed)": [
-      "NSAA010 9000 BTU (2/3)",
-      "NSAA013 12000 BTU (2/4)",
-      "NSAA018 18000 BTU (2/4)",
-      "NSAA024 24500 BTU (3/5)"
+      "NSAA010 9000 BTU (2/3)", "NSAA013 12000 BTU (2/4)",
+      "NSAA018 18000 BTU (2/4)", "NSAA024 24500 BTU (3/5)"
     ],
     "Carrier|ION Strike (Inverter)": [
-      "TVBA010 9200 BTU (ท่อ 2/3)",
-      "TVBA013 12200 BTU (ท่อ 2/3)",
-      "TVBA016 15000 BTU (ท่อ 2/4)",
-      "TVBA018 18000 BTU (ท่อ 2/4)",
+      "TVBA010 9200 BTU (ท่อ 2/3)", "TVBA013 12200 BTU (ท่อ 2/3)",
+      "TVBA016 15000 BTU (ท่อ 2/4)", "TVBA018 18000 BTU (ท่อ 2/4)",
       "TVBA024 20400 BTU (ท่อ 2/4)"
     ],
     "Carrier|I on 7 (Fix Speed)": [
-      "CSSA010 9200 BTU (ท่อ 2/3)",
-      "CSSA013 12200 BTU (ท่อ 2/4)",
-      "CSSA018 18400 BTU (ท่อ 2/4)",
-      "CSSA025 24500 BTU (ท่อ 3/5)"
+      "CSSA010 9200 BTU (ท่อ 2/3)", "CSSA013 12200 BTU (ท่อ 2/4)",
+      "CSSA018 18400 BTU (ท่อ 2/4)", "CSSA025 24500 BTU (ท่อ 3/5)"
     ],
     "Carrier|I on 10 (Inverter)": [
-      "CVFA010 9200 BTU (ท่อ 2/3)",
-      "CVFA013 12500 BTU (ท่อ 2/3)",
-      "CVFA018 17500 BTU (ท่อ 2/4)",
-      "CVFA024 22000 BTU (ท่อ 2/4)",
+      "CVFA010 9200 BTU (ท่อ 2/3)", "CVFA013 12500 BTU (ท่อ 2/3)",
+      "CVFA018 17500 BTU (ท่อ 2/4)", "CVFA024 22000 BTU (ท่อ 2/4)",
       "CVFA030 25500 BTU (ท่อ 3/5)"
     ],
     "Carrier|COPPER ION (Inverter WiFi)": [
-      "TVEB010 9200 BTU (ท่อ 2/3)",
-      "TVEB013 12100 BTU (ท่อ 2/3)",
-      "TVEB016 15000 BTU (ท่อ 2/4)",
-      "TVEB018 18000 BTU (ท่อ 2/4)",
-      "TVEB022 20400 BTU (ท่อ 2/4)",
-      "TVEB026 24000 BTU (ท่อ 2/4)"
+      "TVEB010 9200 BTU (ท่อ 2/3)", "TVEB013 12100 BTU (ท่อ 2/3)",
+      "TVEB016 15000 BTU (ท่อ 2/4)", "TVEB018 18000 BTU (ท่อ 2/4)",
+      "TVEB022 20400 BTU (ท่อ 2/4)", "TVEB026 24000 BTU (ท่อ 2/4)"
     ],
     "Carrier|Copper 8 (Fix Speed)": [
-      "TSAB10 9000 BTU (ท่อ 2/3)",
-      "TSAB13 12000 BTU (ท่อ 2/3)",
-      "TSAB18 18000 BTU (ท่อ 2/4)",
-      "TSAB24 24000 BTU (ท่อ 2/5)"
+      "TSAB10 9000 BTU (ท่อ 2/3)", "TSAB13 12000 BTU (ท่อ 2/3)",
+      "TSAB18 18000 BTU (ท่อ 2/4)", "TSAB24 24000 BTU (ท่อ 2/5)"
     ],
     "Carrier|Copper 7 (Fix Speed)": [
-      "TSAA10 9200 BTU (ท่อ 2/3)",
-      "TSAA13 12200 BTU (ท่อ 2/4)",
-      "TSAA18 A 18000 BTU (ท่อ 2/4)",
-      "TSAA25 25200 BTU (ท่อ 2/5)"
+      "TSAA10 9200 BTU (ท่อ 2/3)", "TSAA13 12200 BTU (ท่อ 2/4)",
+      "TSAA18 A 18000 BTU (ท่อ 2/4)", "TSAA25 25200 BTU (ท่อ 2/5)"
     ],
     "Carrier|Copper 11 (Inverter WiFi)": [
-      "TVEA10B 9200 BTU (ท่อ 2/3)",
-      "TVEA13B 12100 BTU (ท่อ 2/3)",
-      "TVEA16B 15000 BTU (ท่อ 2/4)",
-      "TVEA18B 18000 BTU (ท่อ 2/4)",
-      "TVEA24A 20400 BTU (ท่อ 2/4)",
-      "TVEA28B 25200 BTU (ท่อ 2/4)"
+      "TVEA10B 9200 BTU (ท่อ 2/3)", "TVEA13B 12100 BTU (ท่อ 2/3)",
+      "TVEA16B 15000 BTU (ท่อ 2/4)", "TVEA18B 18000 BTU (ท่อ 2/4)",
+      "TVEA24A 20400 BTU (ท่อ 2/4)", "TVEA28B 25200 BTU (ท่อ 2/4)"
     ],
     "Carrier|Copper 10 (Inverter)": [
-      "TVDA10 9200 BTU (ท่อ 2/3)",
-      "TVDA13 12100 BTU (ท่อ 2/3)",
-      "TVDA16 15000 BTU (ท่อ 2/4)",
-      "TVDA18 18000 BTU (ท่อ 2/4)",
-      "TVDA24 20400 BTU (ท่อ 2/4)",
-      "TVDA28 25200 BTU (ท่อ 2/4)"
+      "TVDA10 9200 BTU (ท่อ 2/3)", "TVDA13 12100 BTU (ท่อ 2/3)",
+      "TVDA16 15000 BTU (ท่อ 2/4)", "TVDA18 18000 BTU (ท่อ 2/4)",
+      "TVDA24 20400 BTU (ท่อ 2/4)", "TVDA28 25200 BTU (ท่อ 2/4)"
     ],
-    "Candy|Inverter": [
-      "CE-09VPCT 9000 BTU (ท่อ 2/3)",
-      "CE-24VPGT 24000 BTU"
-    ],
-    "Candy|Fix Speed": [
-      "CE-09 9000 BTU (ท่อ 2/3)",
-      "CE-12 12000 BTU (ท่อ 2/3)",
-      "CE-18 18000 BTU (ท่อ 2/4)"
-    ],
-    "AUX|CA Series (Inverter)": [
-      "AW30CAA4DI-2 30300 BTU"
-    ],
+    "Candy|Inverter": ["CE-09VPCT 9000 BTU (ท่อ 2/3)", "CE-24VPGT 24000 BTU"],
+    "Candy|Fix Speed": ["CE-09 9000 BTU (ท่อ 2/3)", "CE-12 12000 BTU (ท่อ 2/3)", "CE-18 18000 BTU (ท่อ 2/4)"],
+    "AUX|CA Series (Inverter)": ["AW30CAA4DI-2 30300 BTU"],
     "AUX|ME Series (Inverter) ★": [
-      "ASW-09/DIM-1S 9500 BTU",
-      "ASW-13/DIM-1S 12400 BTU",
-      "ASW-18/DIM-1S 18700 BTU",
-      "ASW-24/DIM-1S 24600 BTU"
+      "ASW-09/DIM-1S 9500 BTU", "ASW-13/DIM-1S 12400 BTU",
+      "ASW-18/DIM-1S 18700 BTU", "ASW-24/DIM-1S 24600 BTU"
     ],
     "AUX|MA-3S Series (Inverter) ★★★": [
-      "ASW-09/DIMA-3S 9000 BTU",
-      "ASW-13/DIMA-3S 12000 BTU",
-      "ASW-18/DIMA-3S 18000 BTU",
-      "ASW-24/DIMA-3S 23900 BTU"
+      "ASW-09/DIMA-3S 9000 BTU", "ASW-13/DIMA-3S 12000 BTU",
+      "ASW-18/DIMA-3S 18000 BTU", "ASW-24/DIMA-3S 23900 BTU"
     ],
     "AUX|MA , C Series (Inverter)": [
-      "ASW-09 9000 BTU",
-      "ASW-13/DIMA 12000 BTU",
-      "ASW-18 18000 BTU กล่องปลวกกิน",
-      "ASW-24 24000 BTU"
+      "ASW-09 9000 BTU", "ASW-13/DIMA 12000 BTU",
+      "ASW-18 18000 BTU กล่องปลวกกิน", "ASW-24 24000 BTU"
     ],
     "Aufit by Aux|NEO COOL (Inverter)": [
       "FW09QHB4DI-0 / F09QHB4DI-0 9000 BTU (ท่อนอก 2/3)",
@@ -313,17 +226,15 @@ window.WAREHOUSE_DATA = {
       "FW18QHE4DI-1 / F18QHE4DI-1 18900 BTU",
       "FW24QHA4DI-1 / F24QHA4DI-1 25900 BTU"
     ],
-    "Hisense|X6 Series (Inverter WiFi)": [
-      "AS18X6HBA 18000 BTU",
-      "AS24X6HBA 23200 BTU"
-    ]
+    "Hisense|X6 Series (Inverter WiFi)": ["AS18X6HBA 18000 BTU", "AS24X6HBA 23200 BTU"]
   },
 
-  // ข้อมูลสต็อกตัวอย่างเริ่มต้น (คอลัมน์สุดท้ายคือ จำนวนเครื่อง)
+  // ข้อมูลสต็อกตัวอย่างเริ่มต้น
   SAMPLE: [
     ["WAREHOUSE 1", "A", "1", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS24X6HBA 23200 BTU", 2],
     ["WAREHOUSE 1", "A", "2", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS18X6HBA 18000 BTU", 1],
     ["WAREHOUSE 1", "B", "R1", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS24X6HBA 23200 BTU", 1],
+    ["WAREHOUSE 2", "AA", "1", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS24X6HBA 23200 BTU", 2],
     ["WAREHOUSE 2", "2A", "L1", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS18X6HBA 18000 BTU", 1],
     ["WAREHOUSE 2", "C", "3", "แอร์", "แอร์ติดผนัง (Wall Type)", "Hisense", "X6 Series (Inverter WiFi)", "AS24X6HBA 23200 BTU", 1]
   ]
