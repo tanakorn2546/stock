@@ -68,14 +68,17 @@
   var pendingDel = null;
   var tt;
 
-  var tiltX = 28;
-  var rotZ = -12;
+  var isMobileScreen = window.innerWidth <= 680;
+  var tiltX = isMobileScreen ? 22 : 28;
+  var rotZ = isMobileScreen ? -6 : -12;
+  var touchRotateEnabled = false;
+  var mapCollapsed = false;
 
   function $(i) {
     return document.getElementById(i);
   }
 
-  /* ================= THEME (DARK / LIGHT) ================= */
+  /* ================= THEME ================= */
   function initTheme() {
     var saved = "";
     try {
@@ -83,8 +86,7 @@
     } catch (e) {}
     var prefersDark =
       window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-    var active = saved || (prefersDark ? "dark" : "light");
-    applyTheme(active);
+    applyTheme(saved || (prefersDark ? "dark" : "light"));
   }
 
   function applyTheme(theme) {
@@ -182,7 +184,7 @@
     clearTimeout(tt);
     tt = setTimeout(function () {
       t.classList.remove("show");
-    }, 2500);
+    }, 2400);
   }
 
   function nat(a, b) {
@@ -340,32 +342,42 @@
 
     $("kpiGrid").innerHTML =
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>สต็อกรวมทั้งหมด</span><span class="kpi-badge">' + skuCount + ' รุ่น</span></div>' +
+        '<div class="kpi-top"><span>สต็อกรวม</span><span class="kpi-badge">' + skuCount + ' รุ่น</span></div>' +
         '<div class="kpi-val">' + totalUnits.toLocaleString() + '<small>เครื่อง</small></div>' +
-        '<div class="kpi-sub">พร้อมเช็คพิกัดแบบเรียลไทม์</div>' +
+        '<div class="kpi-sub">อัปเดตเรียลไทม์</div>' +
       '</div>' +
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>โกดัง 1 (WH 1)</span><span class="kpi-badge">หลัก + โซล่า</span></div>' +
+        '<div class="kpi-top"><span>โกดัง 1</span><span class="kpi-badge">หลัก</span></div>' +
         '<div class="kpi-val">' + wh1Qty.toLocaleString() + '<small>เครื่อง</small></div>' +
-        '<div class="kpi-sub">โซน A–L และโซน Solar Cell</div>' +
+        '<div class="kpi-sub">A–L & โซล่าเซลล์</div>' +
       '</div>' +
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>โกดัง 2 (WH 2)</span><span class="kpi-badge teal">คลังขยาย</span></div>' +
+        '<div class="kpi-top"><span>โกดัง 2</span><span class="kpi-badge teal">ขยาย</span></div>' +
         '<div class="kpi-val">' + wh2Qty.toLocaleString() + '<small>เครื่อง</small></div>' +
-        '<div class="kpi-sub">โซน Center, 2A–2N และ A–C</div>' +
+        '<div class="kpi-sub">Center, 2A–2N, A–C</div>' +
       '</div>' +
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>ล็อคที่มีของวาง</span><span class="kpi-badge">' + utilPct + '%</span></div>' +
-        '<div class="kpi-val">' + usedLocks + '<small>/ ' + totalLocks + ' ล็อค</small></div>' +
+        '<div class="kpi-top"><span>ล็อคที่ใช้งาน</span><span class="kpi-badge">' + utilPct + '%</span></div>' +
+        '<div class="kpi-val">' + usedLocks + '<small>/ ' + totalLocks + '</small></div>' +
         '<div class="kpi-bar"><div class="kpi-bar-fill" style="width:' + utilPct + '%"></div></div>' +
       '</div>';
   }
 
-  /* ================= CAMERA & DRAG-TO-ROTATE 3D ================= */
+  /* ================= CAMERA & MOBILE-SAFE TOUCH 3D ================= */
+  function getSceneScale() {
+    var w = window.innerWidth;
+    if (w <= 380) return 0.88;
+    if (w <= 680) return 0.94;
+    return 1;
+  }
+
   function updateCamera3D() {
+    var sc = getSceneScale();
     $("scene3d").style.transform =
-      "rotateX(" + tiltX + "deg) rotateZ(" + rotZ + "deg)";
-    $("rotReset").classList.toggle("cam-active", tiltX === 28 && rotZ === -12);
+      "scale(" + sc + ") rotateX(" + tiltX + "deg) rotateZ(" + rotZ + "deg)";
+    var defTilt = window.innerWidth <= 680 ? 22 : 28;
+    var defRot = window.innerWidth <= 680 ? -6 : -12;
+    $("rotReset").classList.toggle("cam-active", tiltX === defTilt && rotZ === defRot);
     $("rotTop").classList.toggle("cam-active", tiltX === 0 && rotZ === 0);
   }
 
@@ -380,7 +392,10 @@
     var baseTiltX = tiltX;
 
     vp.addEventListener("pointerdown", function (e) {
-      if (e.button !== 0) return;
+      // บนจอสัมผัส (มือถือ) จะลากหมุนก็ต่อเมื่อเปิดปุ่ม "🖐️ หมุนผัง" เท่านั้น เพื่อให้เลื่อนหน้าจอขึ้นลงได้ไม่ติดขัด
+      if (e.pointerType === "touch" && !touchRotateEnabled) return;
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+
       dragging = true;
       moved = false;
       startX = e.clientX;
@@ -394,23 +409,25 @@
       if (!dragging) return;
       var dx = e.clientX - startX;
       var dy = e.clientY - startY;
-      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
       if (!moved) return;
-      rotZ = Math.max(-65, Math.min(65, Math.round(baseRotZ + dx * 0.25)));
-      tiltX = Math.max(0, Math.min(52, Math.round(baseTiltX - dy * 0.2)));
+      rotZ = Math.max(-65, Math.min(65, Math.round(baseRotZ + dx * 0.28)));
+      tiltX = Math.max(0, Math.min(50, Math.round(baseTiltX - dy * 0.22)));
       updateCamera3D();
     });
 
-    window.addEventListener("pointerup", function () {
+    function endDrag() {
       if (!dragging) return;
       dragging = false;
       scene.classList.remove("is-dragging");
       setTimeout(function () {
         moved = false;
-      }, 30);
-    });
+      }, 40);
+    }
 
-    // ป้องกันการคลิกล็อคโดยไม่ตั้งใจขณะลากหมุน
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+
     vp.addEventListener(
       "click",
       function (e) {
@@ -421,6 +438,8 @@
       },
       true
     );
+
+    window.addEventListener("resize", updateCamera3D);
   }
 
   /* ================= FORM & DATALISTS ================= */
@@ -563,7 +582,7 @@
       banner.innerHTML =
         '<div class="locator-head" style="margin:0">❌ ไม่พบสินค้าที่ตรงกับ “' +
         esc(q) +
-        '” ในโกดังที่เลือก</div>';
+        '”</div>';
       autoInspectBlock = null;
       return;
     }
@@ -613,20 +632,18 @@
           "</span>" +
           '<span class="pin-cnt">' +
           L.qty +
-          " เครื่อง</span>" +
+          "</span>" +
           "</button>"
         );
       })
       .join("");
 
     banner.innerHTML =
-      '<div class="locator-head">🎯 ชี้เป้าพิกัดที่พบ (“' +
-      esc(q) +
-      "”) — รวม " +
+      '<div class="locator-head">🎯 พบ ' +
       totalFoundQty +
       " เครื่อง ใน " +
       locKeys.length +
-      " จุดวาง (คลิกป้ายเพื่อซูมดูชั้นวาง):</div>" +
+      " จุดวาง (แตะป้ายเพื่อชี้จุดบนผัง 3D):</div>" +
       '<div class="locator-pins">' +
       pinsHtml +
       "</div>";
@@ -663,7 +680,7 @@
 
       var hitPill =
         hasQuery && whHitQty > 0
-          ? ' <span class="hit-count-pill">🎯 พบ ' + whHitQty + " เครื่อง</span>"
+          ? ' <span class="hit-count-pill">🎯 พบ ' + whHitQty + "</span>"
           : "";
 
       sceneHtml += '<div class="' + floorCls + '">';
@@ -712,7 +729,7 @@
 
     var totalQty = sumQty(inBlock);
     var matchQty = sumQty(matched);
-    var heightPx = totalQty === 0 ? 14 : Math.min(48, 18 + totalQty * 3);
+    var heightPx = totalQty === 0 ? 14 : Math.min(44, 18 + totalQty * 3);
 
     var activeTarget = selectedBlock || autoInspectBlock;
     var classes = ["rack-3d"];
@@ -728,7 +745,7 @@
     var radarHtml = "";
     if (hasQuery && matchQty > 0) {
       var shelfTxt = shelvesHit.length ? "ชั้น " + shelvesHit.join(",") + " · " : "";
-      pinHtml = '<span class="pin-3d">📍 ' + esc(shelfTxt) + matchQty + " เครื่อง</span>";
+      pinHtml = '<span class="pin-3d">📍 ' + esc(shelfTxt) + matchQty + "</span>";
       radarHtml = '<span class="radar-ring"></span>';
     }
 
@@ -743,8 +760,6 @@
       esc(wh) +
       '" data-block="' +
       esc(block) +
-      '" title="' +
-      esc(whShort(wh) + " ล็อค " + block + " (" + qtyLabel + ")") +
       '">' +
       radarHtml +
       '<span class="rack-shadow"></span>' +
@@ -765,13 +780,14 @@
 
   function renderShelfInspector(q) {
     var box = $("rackInspector");
+    var badgeWrap = $("activeBlockWrap");
     var badge = $("activeBlockBadge");
     var clearBtn = $("clearBlockBtn");
     var target = selectedBlock || autoInspectBlock;
 
     if (!target) {
       box.hidden = true;
-      badge.hidden = true;
+      badgeWrap.hidden = true;
       clearBtn.hidden = true;
       return;
     }
@@ -783,7 +799,7 @@
     var labelTxt =
       whShort(wh) + " · ล็อค " + blk + (activeShelf ? " · ชั้น " + activeShelf : "");
     badge.textContent = (selectedBlock ? "กรองล็อค: " : "🎯 ชี้เป้า: ") + labelTxt;
-    badge.hidden = false;
+    badgeWrap.hidden = false;
     clearBtn.hidden = !selectedBlock;
 
     var blockUnits = units.filter(function (u) {
@@ -810,16 +826,16 @@
 
     var html =
       '<div class="inspector-head">' +
-      '<div class="inspector-title">🎯 โครงชั้นวาง 3D — ' +
+      '<div class="inspector-title">🎯 ชั้นวางใน ' +
       esc(whShort(wh)) +
       " ล็อค " +
       esc(blk) +
-      " (รวม " +
+      " (" +
       blockTotalQty +
       " เครื่อง)</div>" +
       '<div style="display:flex;gap:6px">' +
-      '<button type="button" class="btn-primary" id="addHereBtn" style="padding:6px 12px;font-size:.8rem">+ เพิ่มของเข้าล็อคนี้</button>' +
-      '<button type="button" id="closeInspectorBtn" style="padding:6px 10px;font-size:.8rem">ซ่อน</button>' +
+      '<button type="button" class="btn-primary" id="addHereBtn" style="padding:7px 12px;font-size:.8rem">+ เพิ่มเข้าล็อคนี้</button>' +
+      '<button type="button" id="closeInspectorBtn" style="padding:7px 10px;font-size:.8rem">ปิด</button>' +
       "</div>" +
       "</div>" +
       '<div class="shelf-tower-wrap">';
@@ -870,7 +886,7 @@
       selectedBlock = null;
       autoInspectBlock = null;
       box.hidden = true;
-      badge.hidden = true;
+      badgeWrap.hidden = true;
       clearBtn.hidden = true;
     };
 
@@ -881,7 +897,6 @@
       $("f_block").value = blk;
       $("f_shelf").value = activeShelf || "";
       $("f_qty").value = 1;
-      (activeShelf ? $("f_prod") : $("f_shelf")).focus();
     };
   }
 
@@ -901,7 +916,7 @@
       pendingDel === u.id
         ? '<button type="button" class="danger" data-a="del2" data-id="' +
           u.id +
-          '">ยืนยันนำออกทั้งหมด (' +
+          '">ยืนยันลบ (' +
           qty +
           ")</button>"
         : '<button type="button" data-a="del" data-id="' +
@@ -938,13 +953,13 @@
       '<div class="qty-box" aria-label="ปรับจำนวนสินค้า">' +
       '<button type="button" class="qty-btn" data-a="dec" data-id="' +
       u.id +
-      '" title="ลดจำนวน 1 เครื่อง">−</button>' +
+      '" aria-label="ลดจำนวน">−</button>' +
       '<div class="qty-readout">' +
       qty +
       "<small>เครื่อง</small></div>" +
       '<button type="button" class="qty-btn" data-a="inc" data-id="' +
       u.id +
-      '" title="เพิ่มจำนวน 1 เครื่อง">+</button>' +
+      '" aria-label="เพิ่มจำนวน">+</button>' +
       "</div>" +
       '<div class="acts">' +
       '<button type="button" class="locate-btn" data-a="locate" data-id="' +
@@ -952,7 +967,7 @@
       '">📍 ชี้จุดบนผัง 3D</button>' +
       '<button type="button" data-a="edit" data-id="' +
       u.id +
-      '">ย้ายล็อค / แก้ไขจำนวน</button>' +
+      '">ย้าย / แก้ไข</button>' +
       del +
       "</div>" +
       "</div>"
@@ -1001,8 +1016,8 @@
       $("list").innerHTML =
         '<div class="empty">' +
         (units.length
-          ? "ไม่พบสินค้าในเงื่อนไขนี้ ลองพิมพ์ตัวย่ออื่น หรือกด “ยกเลิกกรองล็อค”"
-          : "ยังไม่มีสินค้าในระบบ กด “+ เพิ่มสินค้าเข้าล็อค” ด้านบนเพื่อเริ่มต้น") +
+          ? "ไม่พบสินค้าในเงื่อนไขนี้ ลองพิมพ์คำย่ออื่น หรือกด “ยกเลิกกรองล็อค”"
+          : "ยังไม่มีสินค้าในระบบ กดปุ่ม “+ เพิ่มสินค้า” เพื่อเริ่มต้น") +
         "</div>";
       return;
     }
@@ -1013,13 +1028,13 @@
 
     if (view === "units") {
       $("count").textContent =
-        "แสดง " +
+        "พบ " +
         list.length +
         " จุดวาง · รวม " +
         filteredQty +
-        " เครื่อง (จากทั้งหมด " +
+        " เครื่อง (จาก " +
         totalStockQty +
-        " เครื่อง)";
+        ")";
       list.forEach(function (u) {
         h += unitCard(u, Boolean(q));
       });
@@ -1058,7 +1073,7 @@
                 esc(p[1]) +
                 '" data-jump-shelf="' +
                 esc(p[2]) +
-                '" title="คลิกเพื่อชี้จุดบนผัง 3D">📍 ' +
+                '">📍 ' +
                 esc(whShort(p[0])) +
                 " · ล็อค " +
                 esc(p[1]) +
@@ -1127,7 +1142,7 @@
     toast("ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว");
   }
 
-  /* ================= MODAL CONTROLS ================= */
+  /* ================= MODAL / BOTTOM SHEET CONTROLS ================= */
   function openForm(u) {
     editing = u ? u.id : null;
     populateWarehouseSelect();
@@ -1140,15 +1155,30 @@
     $("f_qty").value = u ? Number(u.qty) || 1 : 1;
     $("save").textContent = u ? "บันทึกการแก้ไข" : "บันทึกลงล็อค";
     $("formModal").hidden = false;
+    document.body.style.overflow = "hidden";
     refreshLists();
-    setTimeout(function () {
-      (u ? $("f_qty") : $("f_wh")).focus();
-    }, 50);
+    // บนคอมพิวเตอร์ให้โฟกัสช่องแรกอัตโนมัติ ส่วนบนมือถือไม่เด้งคีย์บอร์ดบังหน้าจอทันที
+    if (window.innerWidth > 680) {
+      setTimeout(function () {
+        (u ? $("f_qty") : $("f_wh")).focus();
+      }, 50);
+    }
   }
 
   function closeForm() {
     $("formModal").hidden = true;
+    document.body.style.overflow = "";
     editing = null;
+  }
+
+  function expandAndScrollToMap() {
+    if (mapCollapsed) {
+      mapCollapsed = false;
+      $("mapBody").hidden = false;
+      $("toggleMapBtn").textContent = "ซ่อนผัง";
+      $("toggleMapBtn").setAttribute("aria-expanded", "true");
+    }
+    $("mapCard").scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   /* ================= EVENT BINDINGS ================= */
@@ -1159,6 +1189,7 @@
 
   $("exportCsvBtn").onclick = exportCsv;
   $("addBtn").onclick = function () { openForm(null); };
+  $("fabAddBtn").onclick = function () { openForm(null); };
   $("cancel").onclick = closeForm;
   $("cancelTop").onclick = closeForm;
 
@@ -1173,6 +1204,29 @@
     $("f_qty").value = getQtyInput() + 1;
   };
 
+  // สลับโหมดใช้นิ้วลากหมุนผัง 3D บนมือถือ
+  $("touchRotateToggle").onclick = function () {
+    touchRotateEnabled = !touchRotateEnabled;
+    $("touchRotateToggle").setAttribute("aria-pressed", touchRotateEnabled ? "true" : "false");
+    $("viewport3d").classList.toggle("touch-rotate-mode", touchRotateEnabled);
+    $("dragHintText").textContent = touchRotateEnabled
+      ? "🖐️ ใช้นิ้วลากบนผังเพื่อหมุนมุม 3D ได้เลย"
+      : "👆 แตะล็อคเพื่อดูชั้นวาง";
+    toast(
+      touchRotateEnabled
+        ? "เปิดโหมดใช้นิ้วหมุนผัง 3D แล้ว"
+        : "ปิดโหมดหมุนผัง (ปัดเลื่อนหน้าจอตามปกติ)"
+    );
+  };
+
+  // ปุ่มพับ/กางแผนผัง 3D (สะดวกบนจอมือถือเวลาต้องการดูรายการสินค้าเต็มจอ)
+  $("toggleMapBtn").onclick = function () {
+    mapCollapsed = !mapCollapsed;
+    $("mapBody").hidden = mapCollapsed;
+    $("toggleMapBtn").textContent = mapCollapsed ? "แสดงผัง 3D" : "ซ่อนผัง";
+    $("toggleMapBtn").setAttribute("aria-expanded", mapCollapsed ? "false" : "true");
+  };
+
   $("save").onclick = function () {
     var r = {};
     F.forEach(function (k) {
@@ -1181,7 +1235,7 @@
     r.qty = getQtyInput();
 
     if (!r.wh || !r.block || !r.shelf || !r.prod) {
-      toast("กรุณากรอก โกดัง, ล็อค Block, ชั้นวาง และสินค้า ให้ครบ");
+      toast("กรุณากรอก โกดัง, ล็อค, ชั้นวาง และสินค้า ให้ครบ");
       return;
     }
 
@@ -1195,12 +1249,12 @@
       if (existingSame) {
         existingSame.qty = (Number(existingSame.qty) || 1) + r.qty;
         units = units.filter(function (u) { return u.id !== editing; });
-        toast("ย้ายไปรวมยอดที่ " + whShort(r.wh) + " " + locText(r) + " (รวม " + existingSame.qty + " เครื่อง)");
+        toast("รวมยอดที่ " + whShort(r.wh) + " " + locText(r) + " (" + existingSame.qty + " เครื่อง)");
       } else {
         units = units.map(function (u) {
           return u.id === editing ? Object.assign({}, u, r) : u;
         });
-        toast("บันทึกการแก้ไขเรียบร้อย (" + r.qty + " เครื่อง)");
+        toast("บันทึกการแก้ไขแล้ว (" + r.qty + " เครื่อง)");
       }
       persist();
       closeForm();
@@ -1212,13 +1266,13 @@
       if (match) {
         match.qty = (Number(match.qty) || 1) + r.qty;
         persist();
-        toast("บวกเพิ่ม +" + r.qty + " เครื่อง เข้า " + whShort(r.wh) + " " + locText(r) + " (รวม " + match.qty + " เครื่อง)");
+        toast("บวกเพิ่ม +" + r.qty + " เข้า " + whShort(r.wh) + " " + locText(r) + " (รวม " + match.qty + ")");
       } else {
         seq = (seq + 1) % 1000;
         r.id = Date.now() * 1000 + seq;
         units.push(r);
         persist();
-        toast("เพิ่ม " + r.prod + " (" + r.qty + " เครื่อง) เข้า " + whShort(r.wh) + " " + locText(r));
+        toast("เพิ่ม " + r.prod + " (" + r.qty + " เครื่อง) เข้า " + locText(r));
       }
       closeForm();
     }
@@ -1239,10 +1293,8 @@
     $("q").value = "";
     selectedBlock = null;
     render();
-    $("q").focus();
   };
 
-  // ปุ่มกดคำย่อด่วน
   document.querySelector(".quick-tags").addEventListener("click", function (e) {
     var btn = e.target.closest("[data-q]");
     if (!btn) return;
@@ -1260,7 +1312,7 @@
       shelf: pin.getAttribute("data-pin-shelf")
     };
     render();
-    $("viewport3d").scrollIntoView({ behavior: "smooth", block: "center" });
+    expandAndScrollToMap();
   };
 
   $("clearBlockBtn").onclick = function () {
@@ -1309,7 +1361,12 @@
 
   $("rotLeft").onclick = function () { rotZ -= 12; updateCamera3D(); };
   $("rotRight").onclick = function () { rotZ += 12; updateCamera3D(); };
-  $("rotReset").onclick = function () { tiltX = 28; rotZ = -12; updateCamera3D(); };
+  $("rotReset").onclick = function () {
+    var mobile = window.innerWidth <= 680;
+    tiltX = mobile ? 22 : 28;
+    rotZ = mobile ? -6 : -12;
+    updateCamera3D();
+  };
   $("rotTop").onclick = function () { tiltX = 0; rotZ = 0; updateCamera3D(); };
 
   $("list").onclick = function (e) {
@@ -1321,7 +1378,7 @@
         shelf: jump.getAttribute("data-jump-shelf")
       };
       render();
-      $("viewport3d").scrollIntoView({ behavior: "smooth", block: "center" });
+      expandAndScrollToMap();
       return;
     }
 
@@ -1337,7 +1394,7 @@
       pendingDel = null;
       persist();
       render();
-      toast("เพิ่มยอดเป็น " + u.qty + " เครื่อง (" + locText(u) + ")");
+      toast("เพิ่มเป็น " + u.qty + " เครื่อง (" + locText(u) + ")");
     } else if (a === "dec") {
       var curQty = Number(u.qty) || 1;
       if (curQty > 1) {
@@ -1345,16 +1402,16 @@
         pendingDel = null;
         persist();
         render();
-        toast("ตัดสต็อกเหลือ " + u.qty + " เครื่อง (" + locText(u) + ")");
+        toast("เหลือ " + u.qty + " เครื่อง (" + locText(u) + ")");
       } else {
         pendingDel = id;
         render();
-        toast("เหลือ 1 เครื่อง กดปุ่มสีแดงเพื่อยืนยันนำออกทั้งหมด");
+        toast("เหลือ 1 เครื่อง กด “ยืนยันลบ” หากต้องการเอาออก");
       }
     } else if (a === "locate") {
       selectedBlock = { wh: u.wh, block: u.block, shelf: u.shelf };
       render();
-      $("viewport3d").scrollIntoView({ behavior: "smooth", block: "center" });
+      expandAndScrollToMap();
       toast("ชี้ตำแหน่ง: " + whShort(u.wh) + " " + locText(u));
     } else if (a === "edit") {
       openForm(u);
