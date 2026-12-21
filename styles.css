@@ -114,7 +114,7 @@ body {
     radial-gradient(circle at 88% 15%, var(--bg-mesh-2), transparent 42%);
 }
 
-/* ================= TOPBAR ================= */
+/* ================= TOPBAR & SYNC STATUS ================= */
 .topbar {
   position: sticky;
   top: 0;
@@ -158,15 +158,16 @@ body {
 .brand-name {
   font-family: "Plus Jakarta Sans", "IBM Plex Sans Thai", sans-serif;
   font-weight: 800;
-  font-size: 1.1rem;
+  font-size: 1.08rem;
   letter-spacing: -0.02em;
   display: flex;
   align-items: center;
   gap: 6px;
+  flex-wrap: wrap;
 }
 
 .badge-3d {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   font-weight: 800;
   padding: 1px 7px;
   border-radius: 99px;
@@ -174,8 +175,50 @@ body {
   color: #fff;
 }
 
+.sync-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: "IBM Plex Sans Thai", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  border: 1px solid var(--line-strong);
+  color: var(--mute);
+}
+
+.sync-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.sync-pill.online {
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.4);
+  color: var(--success);
+}
+
+.sync-pill.online .sync-dot {
+  background: var(--success);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+}
+
+.sync-pill.offline {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: var(--warn);
+}
+
+.sync-pill.offline .sync-dot {
+  background: var(--warn);
+}
+
 .brand-sub {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--mute);
   white-space: nowrap;
   overflow: hidden;
@@ -780,13 +823,11 @@ select:focus {
   font-size: 0.73rem;
 }
 
-/* โซนย่อยภายในโกดัง (ชั้น 2 / ตรงกลาง / ชั้นล่าง) */
 .zone-box-3d {
   margin-top: 12px;
   transform-style: preserve-3d;
 }
 
-/* ชั้น 2 (Mezzanine Upper Deck) ยกลอยเหนือชั้นล่าง */
 .zone-box-3d.upper-deck-3d {
   background: var(--deck-bg);
   border: 1.5px solid var(--deck-border);
@@ -797,7 +838,6 @@ select:focus {
   box-shadow: 0 12px 20px rgba(15, 23, 42, 0.16);
 }
 
-/* โซนตรงกลาง (AA - HH) */
 .zone-box-3d.center-island-3d {
   background: var(--center-bg);
   border: 1.5px dashed var(--center-border);
@@ -837,19 +877,16 @@ select:focus {
   grid-template-columns: repeat(3, minmax(76px, 1fr));
 }
 
-/* โกดัง 2: ชั้น 2 (14 ล็อค -> แถวละ 7 x 2 แถว) */
 .blocks-grid.upper-grid {
   grid-template-columns: repeat(7, minmax(42px, 1fr));
   gap: 11px 7px;
 }
 
-/* โกดัง 2: ตรงกลาง (8 ล็อค -> แถวละ 4 x 2 แถว ดูสมดุลตรงกลาง) */
 .blocks-grid.center-grid {
   grid-template-columns: repeat(4, minmax(56px, 1fr));
   gap: 11px 10px;
 }
 
-/* โกดัง 2: ชั้นล่าง (15 ล็อค -> แถวละ 5 x 3 แถว) */
 .blocks-grid.ground-grid {
   grid-template-columns: repeat(5, minmax(48px, 1fr));
   gap: 12px 8px;
@@ -1224,12 +1261,6 @@ select:focus {
   font-weight: 800;
   font-size: 1rem;
   line-height: 1.15;
-}
-
-.zone-sub-tag {
-  font-size: 0.68rem;
-  font-weight: 700;
-  opacity: 0.82;
 }
 
 .shelf-sub {
