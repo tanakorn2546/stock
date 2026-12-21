@@ -5,6 +5,7 @@
   var THEME_KEY = "stockflow-theme";
   var F = D.FIELDS;
   var WAREHOUSES = D.WAREHOUSES;
+  var ZONES = D.ZONES || {};
   var BLOCKS = D.BLOCKS;
   var SHELVES = D.SHELVES;
   var GROUPS = D.GROUPS;
@@ -76,6 +77,20 @@
 
   function $(i) {
     return document.getElementById(i);
+  }
+
+  /* ระบุชื่อโซนย่อยของล็อค (โดยเฉพาะโกดัง 2: ชั้นล่าง / ตรงกลาง / ชั้น 2) */
+  function getBlockZoneName(wh, block) {
+    var b = String(block || "").trim().toUpperCase();
+    if (wh === "WAREHOUSE 2") {
+      if (/^2[A-N]$/.test(b)) return "ชั้น 2";
+      if (/^(AA|BB|CC|DD|EE|FF|GG|HH)$/.test(b) || b === "CENTER") return "ตรงกลาง";
+      if (/^[A-O]$/.test(b)) return "ชั้นล่าง";
+    }
+    if (wh === "WAREHOUSE 1" && /^SOLAR/i.test(block)) {
+      return "โซน Solar";
+    }
+    return "";
   }
 
   /* ================= THEME ================= */
@@ -196,7 +211,8 @@
   }
 
   function locText(u) {
-    return "ล็อค " + u.block + " · ชั้น " + u.shelf;
+    var z = getBlockZoneName(u.wh, u.block);
+    return (z ? z + " · " : "") + "ล็อค " + u.block + " · ชั้น " + u.shelf;
   }
 
   function uniqueList(list) {
@@ -250,9 +266,12 @@
   }
 
   function buildSearchIndex(u) {
+    var zoneName = getBlockZoneName(u.wh, u.block);
     var rawParts = [
       u.wh,
       whShort(u.wh),
+      zoneName,
+      stripSymbols(zoneName),
       "ล็อค" + u.block,
       u.block,
       "ชั้น" + u.shelf,
@@ -269,6 +288,10 @@
     Object.keys(ALIAS_MAP).forEach(function (k) {
       if (fullLower.indexOf(k) > -1) extras.push(ALIAS_MAP[k]);
     });
+
+    if (zoneName === "ตรงกลาง") extras.push("กลาง โซนกลาง center");
+    if (zoneName === "ชั้น 2") extras.push("ชั้น2 ชั้นสอง บน f2 2f");
+    if (zoneName === "ชั้นล่าง") extras.push("ชั้น1 ล่าง f1 1f");
 
     extras.push(getInitials(u.brand));
     extras.push(getInitials(u.model));
@@ -347,14 +370,14 @@
         '<div class="kpi-sub">อัปเดตเรียลไทม์</div>' +
       '</div>' +
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>โกดัง 1</span><span class="kpi-badge">หลัก</span></div>' +
+        '<div class="kpi-top"><span>โกดัง 1</span><span class="kpi-badge">18 ล็อค</span></div>' +
         '<div class="kpi-val">' + wh1Qty.toLocaleString() + '<small>เครื่อง</small></div>' +
         '<div class="kpi-sub">A–L & โซล่าเซลล์</div>' +
       '</div>' +
       '<div class="kpi-card">' +
-        '<div class="kpi-top"><span>โกดัง 2</span><span class="kpi-badge teal">ขยาย</span></div>' +
+        '<div class="kpi-top"><span>โกดัง 2</span><span class="kpi-badge teal">37 ล็อค</span></div>' +
         '<div class="kpi-val">' + wh2Qty.toLocaleString() + '<small>เครื่อง</small></div>' +
-        '<div class="kpi-sub">Center, 2A–2N, A–C</div>' +
+        '<div class="kpi-sub">ชั้นล่าง A–O · กลาง AA–HH · ชั้น 2</div>' +
       '</div>' +
       '<div class="kpi-card">' +
         '<div class="kpi-top"><span>ล็อคที่ใช้งาน</span><span class="kpi-badge">' + utilPct + '%</span></div>' +
@@ -392,7 +415,6 @@
     var baseTiltX = tiltX;
 
     vp.addEventListener("pointerdown", function (e) {
-      // บนจอสัมผัส (มือถือ) จะลากหมุนก็ต่อเมื่อเปิดปุ่ม "🖐️ หมุนผัง" เท่านั้น เพื่อให้เลื่อนหน้าจอขึ้นลงได้ไม่ติดขัด
       if (e.pointerType === "touch" && !touchRotateEnabled) return;
       if (e.pointerType === "mouse" && e.button !== 0) return;
 
@@ -614,6 +636,7 @@
     var pinsHtml = locKeys
       .map(function (k) {
         var L = locMap[k];
+        var z = getBlockZoneName(L.wh, L.block);
         return (
           '<button type="button" class="loc-pin-chip" data-pin-wh="' +
           esc(L.wh) +
@@ -623,7 +646,7 @@
           esc(L.shelf) +
           '">' +
           '📍 <span class="pin-wh">' +
-          esc(whShort(L.wh)) +
+          esc(whShort(L.wh) + (z ? " · " + z : "")) +
           "</span>" +
           "<span>ล็อค " +
           esc(L.block) +
@@ -655,19 +678,41 @@
     var sceneHtml = "";
 
     warehousesToShow.forEach(function (w) {
-      var seedBlocks = (BLOCKS[w] || []).slice();
+      var whZones = (ZONES[w] || []).map(function (z) {
+        return {
+          id: z.id,
+          label: z.label,
+          gridClass: z.gridClass || "",
+          isUpperDeck: Boolean(z.isUpperDeck),
+          isCenterZone: Boolean(z.isCenterZone),
+          blocks: (z.blocks || []).slice()
+        };
+      });
+
+      // เช็คว่ามีล็อคพิเศษที่ผู้ใช้พิมพ์เพิ่มเองนอกเหนือจากผังมาตรฐานหรือไม่
+      var knownBlocks = {};
+      whZones.forEach(function (z) {
+        z.blocks.forEach(function (b) {
+          knownBlocks[b] = 1;
+        });
+      });
+
+      var customBlocks = [];
       units.forEach(function (u) {
-        if (u.wh === w && seedBlocks.indexOf(u.block) < 0) {
-          seedBlocks.push(u.block);
+        if (u.wh === w && u.block && !knownBlocks[u.block]) {
+          knownBlocks[u.block] = 1;
+          customBlocks.push(u.block);
         }
       });
 
-      var normalBlocks = [];
-      var solarBlocks = [];
-      seedBlocks.forEach(function (b) {
-        if (/^solar/i.test(b)) solarBlocks.push(b);
-        else normalBlocks.push(b);
-      });
+      if (customBlocks.length) {
+        whZones.push({
+          id: w + "-custom",
+          label: "ล็อคเพิ่มเติม",
+          gridClass: "",
+          blocks: customBlocks
+        });
+      }
 
       var whUnits = units.filter(function (u) { return u.wh === w; });
       var whTotal = sumQty(whUnits);
@@ -693,23 +738,33 @@
         hitPill +
         "</div>";
 
-      if (normalBlocks.length) {
-        sceneHtml += '<div class="zone-label">โซนล็อคมาตรฐาน</div>';
-        sceneHtml += '<div class="blocks-grid">';
-        normalBlocks.forEach(function (b) {
-          sceneHtml += buildRack3D(w, b, q, hasQuery);
-        });
-        sceneHtml += "</div>";
-      }
+      whZones.forEach(function (zone) {
+        if (!zone.blocks.length) return;
+        var zoneQty = sumQty(
+          whUnits.filter(function (u) {
+            return zone.blocks.indexOf(u.block) > -1;
+          })
+        );
 
-      if (solarBlocks.length) {
-        sceneHtml += '<div class="zone-label">โซน Solar Cell</div>';
-        sceneHtml += '<div class="blocks-grid solar-grid">';
-        solarBlocks.forEach(function (b) {
+        var wrapCls = "zone-box-3d";
+        if (zone.isUpperDeck) wrapCls += " upper-deck-3d";
+        if (zone.isCenterZone) wrapCls += " center-island-3d";
+
+        var iconPrefix = zone.isUpperDeck ? "🪜 " : zone.isCenterZone ? "💠 " : "📦 ";
+
+        sceneHtml += '<div class="' + wrapCls + '">';
+        sceneHtml +=
+          '<div class="zone-label">' +
+          "<span>" + iconPrefix + esc(zone.label) + "</span>" +
+          '<span class="zone-pill">' + zoneQty + " เครื่อง</span>" +
+          "</div>";
+        sceneHtml +=
+          '<div class="blocks-grid' + (zone.gridClass ? " " + zone.gridClass : "") + '">';
+        zone.blocks.forEach(function (b) {
           sceneHtml += buildRack3D(w, b, q, hasQuery);
         });
-        sceneHtml += "</div>";
-      }
+        sceneHtml += "</div></div>";
+      });
 
       sceneHtml += "</div>";
     });
@@ -795,9 +850,14 @@
     var wh = target.wh;
     var blk = target.block;
     var activeShelf = target.shelf || "";
+    var zName = getBlockZoneName(wh, blk);
 
     var labelTxt =
-      whShort(wh) + " · ล็อค " + blk + (activeShelf ? " · ชั้น " + activeShelf : "");
+      whShort(wh) +
+      (zName ? " (" + zName + ")" : "") +
+      " · ล็อค " +
+      blk +
+      (activeShelf ? " · ชั้น " + activeShelf : "");
     badge.textContent = (selectedBlock ? "กรองล็อค: " : "🎯 ชี้เป้า: ") + labelTxt;
     badgeWrap.hidden = false;
     clearBtn.hidden = !selectedBlock;
@@ -827,7 +887,7 @@
     var html =
       '<div class="inspector-head">' +
       '<div class="inspector-title">🎯 ชั้นวางใน ' +
-      esc(whShort(wh)) +
+      esc(whShort(wh) + (zName ? " · " + zName : "")) +
       " ล็อค " +
       esc(blk) +
       " (" +
@@ -924,6 +984,7 @@
           '">นำออก</button>';
 
     var isWh2 = u.wh === "WAREHOUSE 2";
+    var zName = getBlockZoneName(u.wh, u.block);
 
     return (
       '<div class="item' +
@@ -933,7 +994,7 @@
       '<div class="wh-pill' +
       (isWh2 ? " wh2" : "") +
       '">' +
-      esc(whShort(u.wh)) +
+      esc(whShort(u.wh) + (zName ? " · " + zName : "")) +
       "</div>" +
       '<div class="lock-box-3d">' +
       '<span class="lock-main">ล็อค ' +
@@ -1066,6 +1127,7 @@
             .sort(nat)
             .map(function (lk) {
               var p = lk.split("|");
+              var z = getBlockZoneName(p[0], p[1]);
               return (
                 '<span class="mini" data-jump-wh="' +
                 esc(p[0]) +
@@ -1074,7 +1136,7 @@
                 '" data-jump-shelf="' +
                 esc(p[2]) +
                 '">📍 ' +
-                esc(whShort(p[0])) +
+                esc(whShort(p[0]) + (z ? " (" + z + ")" : "")) +
                 " · ล็อค " +
                 esc(p[1]) +
                 " ชั้น " +
@@ -1111,10 +1173,21 @@
       toast("ยังไม่มีข้อมูลสำหรับส่งออก");
       return;
     }
-    var headers = ["โกดัง", "ล็อค Block", "ชั้นวาง", "กลุ่ม", "ประเภท", "ยี่ห้อ", "รุ่น", "สินค้า", "จำนวน"];
+    var headers = ["โกดัง", "โซน", "ล็อค Block", "ชั้นวาง", "กลุ่ม", "ประเภท", "ยี่ห้อ", "รุ่น", "สินค้า", "จำนวน"];
     var rows = [headers].concat(
       units.map(function (u) {
-        return F.map(function (k) { return u[k] || ""; }).concat([Number(u.qty) || 1]);
+        return [
+          u.wh || "",
+          getBlockZoneName(u.wh, u.block),
+          u.block || "",
+          u.shelf || "",
+          u.grp || "",
+          u.type || "",
+          u.brand || "",
+          u.model || "",
+          u.prod || "",
+          Number(u.qty) || 1
+        ];
       })
     );
     var csv =
@@ -1157,7 +1230,6 @@
     $("formModal").hidden = false;
     document.body.style.overflow = "hidden";
     refreshLists();
-    // บนคอมพิวเตอร์ให้โฟกัสช่องแรกอัตโนมัติ ส่วนบนมือถือไม่เด้งคีย์บอร์ดบังหน้าจอทันที
     if (window.innerWidth > 680) {
       setTimeout(function () {
         (u ? $("f_qty") : $("f_wh")).focus();
@@ -1204,7 +1276,6 @@
     $("f_qty").value = getQtyInput() + 1;
   };
 
-  // สลับโหมดใช้นิ้วลากหมุนผัง 3D บนมือถือ
   $("touchRotateToggle").onclick = function () {
     touchRotateEnabled = !touchRotateEnabled;
     $("touchRotateToggle").setAttribute("aria-pressed", touchRotateEnabled ? "true" : "false");
@@ -1219,7 +1290,6 @@
     );
   };
 
-  // ปุ่มพับ/กางแผนผัง 3D (สะดวกบนจอมือถือเวลาต้องการดูรายการสินค้าเต็มจอ)
   $("toggleMapBtn").onclick = function () {
     mapCollapsed = !mapCollapsed;
     $("mapBody").hidden = mapCollapsed;
