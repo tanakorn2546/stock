@@ -35,6 +35,11 @@
   --floor-bg: linear-gradient(145deg, #e2e8f0, #cbd5e1);
   --floor-grid: rgba(15, 23, 42, 0.07);
 
+  --deck-bg: linear-gradient(145deg, rgba(224, 242, 254, 0.85), rgba(186, 230, 253, 0.65));
+  --deck-border: #38bdf8;
+  --center-bg: rgba(245, 158, 11, 0.08);
+  --center-border: rgba(217, 119, 6, 0.45);
+
   --radius-sm: 8px;
   --radius-md: 14px;
   --radius-lg: 20px;
@@ -70,6 +75,12 @@
   --empty-side: #0f172a;
   --floor-bg: linear-gradient(145deg, #161f30, #0d1320);
   --floor-grid: rgba(148, 163, 184, 0.08);
+
+  --deck-bg: linear-gradient(145deg, rgba(30, 58, 138, 0.42), rgba(15, 23, 42, 0.7));
+  --deck-border: #38bdf8;
+  --center-bg: rgba(245, 158, 11, 0.1);
+  --center-border: rgba(245, 158, 11, 0.4);
+
   --warn: #f87171;
   color-scheme: dark;
 }
@@ -116,7 +127,7 @@ body {
 }
 
 .topbar-inner {
-  max-width: 1160px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 10px 16px;
   display: flex;
@@ -179,7 +190,7 @@ body {
 }
 
 .container {
-  max-width: 1160px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 16px 16px calc(88px + env(safe-area-inset-bottom, 0px));
 }
@@ -240,7 +251,6 @@ button:active {
   flex-shrink: 0;
 }
 
-/* ใช้ font-size 16px เพื่อป้องกัน iOS Safari ซูมหน้าจอเองเวลาแตะพิมพ์ */
 input,
 select {
   width: 100%;
@@ -260,7 +270,6 @@ select:focus {
   box-shadow: 0 0 0 3.5px var(--primary-soft);
 }
 
-/* ปุ่มลอยสำหรับมือถือ (FAB) */
 .fab-add {
   display: none;
   position: fixed;
@@ -425,7 +434,6 @@ select:focus {
   flex-wrap: wrap;
 }
 
-/* แถวเลื่อนแนวนอนแบบซ่อน Scrollbar สำหรับมือถือ */
 .scroll-row {
   display: flex;
   align-items: center;
@@ -693,10 +701,9 @@ select:focus {
   background: radial-gradient(circle at 50% 30%, var(--surface), var(--surface-2));
   border: 1px solid var(--line);
   border-radius: 14px;
-  padding: 46px 16px 48px;
-  perspective: 1300px;
+  padding: 50px 16px 52px;
+  perspective: 1350px;
   user-select: none;
-  /* ค่าเริ่มต้นให้ปัดเลื่อนหน้าจอขึ้นลงบนมือถือได้ปกติ */
   touch-action: pan-x pan-y;
 }
 
@@ -707,7 +714,6 @@ select:focus {
 }
 
 .scene-3d {
-  --scene-scale: 1;
   display: flex;
   gap: 34px;
   justify-content: center;
@@ -730,14 +736,14 @@ select:focus {
     linear-gradient(90deg, var(--floor-grid) 1px, transparent 1px);
   background-size: 24px 24px;
   border: 2px solid var(--line-strong);
-  border-radius: 15px;
-  padding: 16px 14px 20px;
+  border-radius: 16px;
+  padding: 16px 14px 22px;
   transform-style: preserve-3d;
   box-shadow:
     0 16px 0 rgba(15, 23, 42, 0.12),
     0 26px 40px rgba(15, 23, 42, 0.16);
-  flex: 1 1 380px;
-  max-width: 500px;
+  flex: 1 1 420px;
+  max-width: 540px;
   width: 100%;
   transition: opacity 0.25s, border-color 0.25s;
 }
@@ -774,13 +780,50 @@ select:focus {
   font-size: 0.73rem;
 }
 
+/* โซนย่อยภายในโกดัง (ชั้น 2 / ตรงกลาง / ชั้นล่าง) */
+.zone-box-3d {
+  margin-top: 12px;
+  transform-style: preserve-3d;
+}
+
+/* ชั้น 2 (Mezzanine Upper Deck) ยกลอยเหนือชั้นล่าง */
+.zone-box-3d.upper-deck-3d {
+  background: var(--deck-bg);
+  border: 1.5px solid var(--deck-border);
+  border-bottom: 5px solid rgba(2, 132, 199, 0.55);
+  border-radius: 12px;
+  padding: 10px 10px 14px;
+  transform: translateZ(14px);
+  box-shadow: 0 12px 20px rgba(15, 23, 42, 0.16);
+}
+
+/* โซนตรงกลาง (AA - HH) */
+.zone-box-3d.center-island-3d {
+  background: var(--center-bg);
+  border: 1.5px dashed var(--center-border);
+  border-radius: 12px;
+  padding: 10px 10px 14px;
+  margin-top: 16px;
+}
+
 .zone-label {
-  font-size: 0.72rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.74rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.03em;
+  color: var(--ink-2);
+  margin: 0 0 9px;
+}
+
+.zone-pill {
+  font-size: 0.68rem;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
   color: var(--mute);
-  margin: 10px 0 8px;
 }
 
 .blocks-grid {
@@ -794,6 +837,24 @@ select:focus {
   grid-template-columns: repeat(3, minmax(76px, 1fr));
 }
 
+/* โกดัง 2: ชั้น 2 (14 ล็อค -> แถวละ 7 x 2 แถว) */
+.blocks-grid.upper-grid {
+  grid-template-columns: repeat(7, minmax(42px, 1fr));
+  gap: 11px 7px;
+}
+
+/* โกดัง 2: ตรงกลาง (8 ล็อค -> แถวละ 4 x 2 แถว ดูสมดุลตรงกลาง) */
+.blocks-grid.center-grid {
+  grid-template-columns: repeat(4, minmax(56px, 1fr));
+  gap: 11px 10px;
+}
+
+/* โกดัง 2: ชั้นล่าง (15 ล็อค -> แถวละ 5 x 3 แถว) */
+.blocks-grid.ground-grid {
+  grid-template-columns: repeat(5, minmax(48px, 1fr));
+  gap: 12px 8px;
+}
+
 .rack-3d {
   --h: 20px;
   --c-top: var(--empty-top);
@@ -802,7 +863,7 @@ select:focus {
   --txt: var(--ink-2);
 
   position: relative;
-  height: 52px;
+  height: 50px;
   border: 0;
   padding: 0;
   background: transparent;
@@ -923,13 +984,13 @@ select:focus {
 
 .rack-code {
   font-weight: 800;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   line-height: 1.1;
   text-align: center;
 }
 
 .rack-qty {
-  font-size: 0.68rem;
+  font-size: 0.65rem;
   font-weight: 600;
   opacity: 0.92;
   margin-top: 2px;
@@ -1131,7 +1192,7 @@ select:focus {
 }
 
 .loc-card-3d {
-  min-width: 116px;
+  min-width: 122px;
   text-align: center;
 }
 
@@ -1165,8 +1226,14 @@ select:focus {
   line-height: 1.15;
 }
 
+.zone-sub-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.82;
+}
+
 .shelf-sub {
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   font-weight: 700;
   background: rgba(0, 0, 0, 0.12);
   border-radius: 5px;
@@ -1490,7 +1557,6 @@ label {
   flex-shrink: 0;
 }
 
-/* Toast */
 .toast {
   position: fixed;
   left: 50%;
@@ -1589,9 +1655,12 @@ label {
     flex: 1 1 100%;
   }
 
-  .blocks-grid {
-    grid-template-columns: repeat(4, minmax(48px, 1fr));
-    gap: 11px 7px;
+  .blocks-grid,
+  .blocks-grid.upper-grid,
+  .blocks-grid.center-grid,
+  .blocks-grid.ground-grid {
+    grid-template-columns: repeat(4, minmax(46px, 1fr));
+    gap: 10px 7px;
   }
 
   .blocks-grid.solar-grid {
@@ -1599,14 +1668,13 @@ label {
   }
 
   .rack-3d {
-    height: 48px;
+    height: 46px;
   }
 
   .shelf-tower-wrap {
     grid-template-columns: 1fr;
   }
 
-  /* การ์ดสินค้าบนมือถือ: จัดป้ายพิกัดด้านบน + ชื่อและปุ่มปรับจำนวนเข้าถึงง่าย */
   .tools {
     flex-direction: column;
     align-items: stretch;
@@ -1683,7 +1751,6 @@ label {
     grid-column: 1 / -1;
   }
 
-  /* แปลง Modal เป็น Mobile Bottom Sheet สไลด์จากด้านล่าง */
   .modal-backdrop {
     align-items: flex-end;
     padding: 0;
@@ -1729,8 +1796,11 @@ label {
 }
 
 @media (max-width: 375px) {
-  .blocks-grid {
-    grid-template-columns: repeat(3, minmax(46px, 1fr));
+  .blocks-grid,
+  .blocks-grid.upper-grid,
+  .blocks-grid.center-grid,
+  .blocks-grid.ground-grid {
+    grid-template-columns: repeat(3, minmax(44px, 1fr));
   }
   .grid-prod {
     grid-template-columns: 1fr;
