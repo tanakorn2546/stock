@@ -226,7 +226,47 @@ window.WAREHOUSE_DATA = {
       "FW18QHE4DI-1 / F18QHE4DI-1 18900 BTU",
       "FW24QHA4DI-1 / F24QHA4DI-1 25900 BTU"
     ],
-    "Hisense|X6 Series (Inverter WiFi)": ["AS18X6HBA 18000 BTU", "AS24X6HBA 23200 BTU"]
+    "Hisense|CE Series (Inverter)": [
+      "AS10TRCE2T 9500 BTU",
+      "AS13TRCE2T0 12100 BTU",
+      "AS18TRCE2T 18000 BTU",
+      "AS24TRCE2T 23500 BTU"
+    ],
+    "Hisense|DJ Series (Fix Speed)": [
+      "AS-10CR DJ 2T 9500 BTU",
+      "AS-12CR DJ 2T 12500 BTU"
+    ],
+    "Hisense|KC Series (Inverter)": [
+      "KC10 9500 BTU",
+      "KC13 12000 BTU",
+      "KC18 18000 BTU",
+      "KC24 23500 BTU"
+    ],
+    "Hisense|KD Series (Inverter)": [
+      "AS10TRKD2T 9500 BTU",
+      "AS13TRKD2T0 12010 BTU",
+      "AS18TRKD2T 18000 BTU",
+      "AS24TRKD2T 23500 BTU"
+    ],
+    "Hisense|LB Series (Inverter)": [
+      "AS10TRLB2T 9500 BTU",
+      "AS13TRLB2T 12000 BTU",
+      "AS18TRLB2T 18300 BTU",
+      "AS24TRLB2T 22860 BTU"
+    ],
+    "Hisense|TG Series (Inverter)": [
+      "AS18TRTG2T 18000 BTU (มี WIFI) ★★★★"
+    ],
+    "Hisense|UA series (Inverter)": [
+      "AS10TR UA 2T 10000 BTU ★★"
+    ],
+    "Hisense|X6 Series (Inverter WiFi)": [
+      "AS10X6HBA 9200 BTU",
+      "AS13X6HBA 12500 BTU",
+      "AS18X6HBA 18000 BTU",
+      "AS24X6HBA 23200 BTU",
+      "AS30X6HBA 30700 BTU"
+    ]
   },
 
   // ข้อมูลสต็อกตัวอย่างเริ่มต้น
