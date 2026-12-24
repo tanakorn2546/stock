@@ -152,6 +152,27 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Central|MFE Series (Fix Speed)": [
+      "CFW-MFE18-1 18250 BTU"
+    ],
+    "Central|JSFE Series (Fix Speed)": [
+      "CFW-2JSFE09 9600 BTU",
+      "CFW-2JSFE13 12300 BTU",
+      "CFW-2JSFE18 18300 BTU",
+      "CFW-2JSFE25 25100 BTU"
+    ],
+    "Central|IVM Series (Inverter)": [
+      "CFW-IVM09 9300 BTU",
+      "CFW-IVM13 12100 BTU",
+      "CFW-IVM18 18400 BTU",
+      "CFW-IVM25 25000 BTU"
+    ],
+    "Central|IVJS Series (Inverter)": [
+      "CFW-IVJS09-1 9500 BTU (ท่อนอก 2/3)",
+      "CFW-2IVJS13-1 13000 BTU",
+      "CFW-IVJS18-1 18500 BTU",
+      "CFW-2IVJS25-1 25100 BTU"
+    ],
     "Carrier|X-Inverter Plus (เขียว)": [
       "TVAB013A-G-I 12200 BTU (ท่อ2/3)",
       "TVAB030-G-I 27300 BTU (ท่อ 3/5)"
