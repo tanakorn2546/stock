@@ -152,6 +152,16 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Carrier|X-Inverter Plus (ดำ)": [
+      "TVAB010A-B-I 9200 BTU (ท่อ 2/3)",
+      "TVAB013A-B-I 12200 BTU (ท่อ 2/3)",
+      "TVAB016-B-I 15000 BTU (ท่อ 2/4)",
+      "TVAB018-B-I 18000 BTU (ท่อ 2/4)",
+      "TVAB024-B-I 20400 BTU (ท่อ 2/4)",
+      "TVAB028A-B-I 25200 BTU (ท่อ 2/4)",
+      "TVAB030B-B-I 27300 BTU (ท่อ 3/5)",
+      "TVAB033B-B-I 30000 BTU (ท่อ 3/5)"
+    ],
     "Carrier|X-Inverter Plus (ชมพู)": ["TVAB030-P-I 27300 BTU (ท่อ 3/5)"],
     "Carrier|X-Inverter Plus (ขาว)": [
       "TVAB010A-W-I 9200 BTU (ท่อ 2/3)", "TVAB013A-W-I 12200 BTU (ท่อ 2/3)",
