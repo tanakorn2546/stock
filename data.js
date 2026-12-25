@@ -152,6 +152,42 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Daikin|FAVF (Inverter)": [
+      "FAVF30 XV2S 30000BTU (ไม่แถมท่อ)",
+      "FAVF36 UV2S 36000 BTU",
+      "FAVF36 XV2S 36000BTU (ไม่แถมท่อ)"
+    ],
+    "Daikin|FTKB-AV2S (Inverter)": [
+      "FTKB09 AV2S 9200 BTU (ท่อนอก2/3)",
+      "FTKB12 AV2S 12300 BTU (ท่อนอก2/3)"
+    ],
+    "Daikin|FTKB-ZV2S (Inverter)": [
+      "FTKB09 ZV2S 9200 BTU (ท่อนอก 2/3)",
+      "FTKB12 ZV2S 12300 BTU (ท่อนอก2/3)",
+      "FTKB15 ZV2S 15000 BTU (ท่อนอก2/4)",
+      "FTKB18 ZV2S 18100 BTU (ท่อนอก2/4)",
+      "FTKB24 ZV2S 20500 BTU (ท่อนอก 2/4)"
+    ],
+    "Daikin|FTKE (Inverter)": [
+      "FTKE09 YV 9000 BTU (ท่อ 2/3)"
+    ],
+    "Daikin|FTKF (Inverter)": [
+      "FTKF09 XV2S 9200 BTU (ท่อ 2/3)",
+      "FTKF15 XV2S 15000 BTU (ท่อ 2/4)",
+      "FTKF24 YV2S 24200 BTU (ท่อ 2/4)"
+    ],
+    "Daikin|FTKM (Inverter WiFi)": [
+      "FTKM24YV2S 24200 BTU (ท่อนอก 2/4) ★★"
+    ],
+    "Daikin|FTKZ (Inverter WiFi)": [
+      "FTKZ18YV2S 18100 BTU",
+      "FTKZ24YV2S 24200 BTU"
+    ],
+    "Daikin|FTM Smash II (Fix Speed)": [
+      "FTM09 9000BTU (ท่อ 2/3)",
+      "FTM13 12000BTU (ท่อ 2/4)",
+      "FTM18 18000 BTU (ท่อ 2/5)"
+    ],
     "Central|MFE Series (Fix Speed)": [
       "CFW-MFE18-1 18250 BTU"
     ],
