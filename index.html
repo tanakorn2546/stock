@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261225">
+  <link rel="stylesheet" href="styles.css?v=20261226-v3">
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -241,7 +241,92 @@
   <!-- Firebase Realtime Database SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-  <script src="data.js?v=20261226-2"></script>
-<script src="app.js?v=20261226-2"></script>
+
+  <!-- โหลด data.js สดใหม่อัตโนมัติทุกครั้งโดยไม่ติดแคชเดิม -->
+  <script>
+    document.write('<script src="data.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');
+  </script>
+  <script src="app.js?v=20261226-v3"></script>
+
+  <!-- ตัวช่วยเช็กไฟล์ data.js และซิงก์ตัวเลือก ยี่ห้อ -> รุ่น -> รหัสสินค้า อัตโนมัติ -->
+  <script>
+    (function () {
+      var D = window.WAREHOUSE_DATA;
+      if (!D) {
+        alert("⚠️ โหลดข้อมูล data.js ไม่สำเร็จ! กรุณาเช็กไฟล์ data.js บน GitHub ว่าลบโค้ดเก่าออกหมดก่อนวาง และมี }; ปิดท้ายบรรทัดสุดท้ายครบถ้วน");
+        return;
+      }
+      var elBrand = document.getElementById("f_brand");
+      var elModel = document.getElementById("f_model");
+      var elProd  = document.getElementById("f_prod");
+      var dlBrand = document.getElementById("dl_brand");
+      var dlModel = document.getElementById("dl_model");
+      var dlProd  = document.getElementById("dl_prod");
+      if (!elBrand || !elModel || !elProd || !dlBrand || !dlModel || !dlProd) return;
+
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+      }
+      function fillList(dl, arr) {
+        dl.innerHTML = (arr || []).map(function (v) {
+          return '<option value="' + esc(v) + '"></option>';
+        }).join("");
+      }
+      function findKey(obj, target) {
+        if (!obj || !target) return null;
+        var t = target.trim().toLowerCase();
+        var keys = Object.keys(obj);
+        for (var i = 0; i < keys.length; i++) {
+          if (keys[i].trim().toLowerCase() === t) return keys[i];
+        }
+        return null;
+      }
+
+      if (Array.isArray(D.BRANDS)) fillList(dlBrand, D.BRANDS);
+
+      var lastBrand = "";
+      var lastModel = "";
+
+      function syncModels(fromBrandEdit) {
+        var bKey = findKey(D.MODELS || {}, elBrand.value);
+        var models = bKey ? D.MODELS[bKey] : [];
+        if (bKey) {
+          fillList(dlModel, models);
+          if (fromBrandEdit && bKey !== lastBrand) {
+            if (elModel.value && models.indexOf(elModel.value.trim()) === -1) {
+              elModel.value = "";
+              elProd.value = "";
+            }
+            lastBrand = bKey;
+            lastModel = "";
+          }
+        }
+        syncProducts(false);
+      }
+
+      function syncProducts(fromModelEdit) {
+        var b = elBrand.value.trim();
+        var m = elModel.value.trim();
+        var pKey = (b && m) ? findKey(D.PRODUCTS || {}, b + "|" + m) : null;
+        var prods = pKey ? D.PRODUCTS[pKey] : [];
+        if (b && m) {
+          fillList(dlProd, prods);
+          if (fromModelEdit && pKey && pKey !== lastModel) {
+            if (elProd.value && prods.length && prods.indexOf(elProd.value.trim()) === -1) {
+              elProd.value = "";
+            }
+            lastModel = pKey;
+          }
+        }
+      }
+
+      elBrand.addEventListener("input", function () { syncModels(true); });
+      elBrand.addEventListener("change", function () { syncModels(true); });
+      elModel.addEventListener("focus", function () { syncModels(false); });
+      elModel.addEventListener("input", function () { syncProducts(true); });
+      elModel.addEventListener("change", function () { syncProducts(true); });
+      elProd.addEventListener("focus", function () { syncProducts(false); });
+    })();
+  </script>
 </body>
 </html>
