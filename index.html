@@ -12,44 +12,54 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-v4">
+  <link rel="stylesheet" href="styles.css?v=20261226-v5">
   <style>
-    /* สไตล์ปุ่มลูกศรชี้ลง & เมนูตัวเลือกที่โชว์ข้อมูลครบทุกตัวเสมอ */
+    /* ปุ่มลูกศรชี้ลงเหมือนช่อง "โกดัง" สำหรับทุกช่องในหน้าต่างเพิ่มสินค้า */
     .combo-wrap {
       position: relative;
-      display: flex;
-      align-items: center;
+      display: block;
       width: 100%;
     }
-    .combo-wrap input {
-      width: 100%;
+    .combo-wrap > input {
+      width: 100% !important;
       padding-right: 38px !important;
+      box-sizing: border-box;
     }
     .combo-arrow {
-      position: absolute;
-      right: 4px;
-      top: 50%;
-      transform: translateY(-50%);
-      width: 30px;
-      height: calc(100% - 8px);
-      max-height: 34px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted, #64748b);
+      position: absolute !important;
+      right: 4px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: 32px !important;
+      height: 32px !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: #334155;
       cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      border-radius: 8px !important;
+      z-index: 3;
       transition: background 0.15s, color 0.15s;
-      padding: 0;
+    }
+    [data-theme="dark"] .combo-arrow,
+    body.dark .combo-arrow {
+      color: #cbd5e1;
     }
     .combo-arrow:hover,
     .combo-wrap.open .combo-arrow {
-      background: rgba(37, 99, 235, 0.1);
-      color: #2563eb;
+      background: rgba(37, 99, 235, 0.12) !important;
+      color: #2563eb !important;
     }
     .combo-arrow svg {
+      width: 16px;
+      height: 16px;
+      pointer-events: none;
       transition: transform 0.18s ease;
     }
     .combo-wrap.open .combo-arrow svg {
@@ -57,16 +67,16 @@
     }
     .combo-menu {
       position: absolute;
-      top: calc(100% + 5px);
+      top: calc(100% + 4px);
       left: 0;
       right: 0;
-      max-height: 230px;
+      max-height: 220px;
       overflow-y: auto;
-      background: var(--card-bg, #ffffff);
-      border: 1px solid var(--border, #cbd5e1);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 12px;
-      box-shadow: 0 12px 30px -6px rgba(15, 23, 42, 0.22);
-      z-index: 9999;
+      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.25);
+      z-index: 99999;
       padding: 5px;
       display: none;
     }
@@ -81,18 +91,22 @@
     }
     .combo-item {
       padding: 9px 12px;
-      font-size: 0.92rem;
+      font-size: 0.93rem;
       line-height: 1.35;
       border-radius: 8px;
       cursor: pointer;
-      color: inherit;
+      color: #0f172a;
       transition: background 0.1s;
       word-break: break-word;
     }
+    [data-theme="dark"] .combo-item,
+    body.dark .combo-item {
+      color: #f1f5f9;
+    }
     .combo-item:hover,
     .combo-item.active {
-      background: rgba(37, 99, 235, 0.12);
-      color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
       font-weight: 600;
     }
     [data-theme="dark"] .combo-item:hover,
@@ -104,8 +118,8 @@
     }
     .combo-empty {
       padding: 10px 12px;
-      font-size: 0.85rem;
-      color: #94a3b8;
+      font-size: 0.86rem;
+      color: #64748b;
       text-align: center;
     }
   </style>
@@ -255,7 +269,7 @@
     <span>เพิ่มสินค้า</span>
   </button>
 
-  <!-- หน้าต่าง Modal / Mobile Bottom Sheet เพิ่มและแก้ไขสินค้า -->
+  <!-- หน้าต่าง Modal เพิ่มและแก้ไขสินค้า (ฝังปุ่มลูกศรชี้ลงในทุกช่องโดยตรง) -->
   <div class="modal-backdrop" id="formModal" hidden>
     <form class="modal-card" id="form" onsubmit="return false">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -276,11 +290,23 @@
           </div>
           <div>
             <label for="f_block">ล็อค / Block <span class="req">*</span></label>
-            <input id="f_block" placeholder="เช่น A, AA, 2A" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_block">
+              <input id="f_block" placeholder="เลือกหรือพิมพ์ เช่น A, AA, 2A" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการล็อค">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div>
             <label for="f_shelf">ชั้นวาง (Shelf) <span class="req">*</span></label>
-            <input id="f_shelf" placeholder="เช่น L1, R1, 1" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_shelf">
+              <input id="f_shelf" placeholder="เลือกหรือพิมพ์ เช่น L1, R1, 1" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการชั้นวาง">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
         </div>
 
@@ -288,23 +314,53 @@
         <div class="grid-prod">
           <div>
             <label for="f_grp">กลุ่มสินค้า</label>
-            <input id="f_grp" placeholder="เช่น แอร์" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_grp">
+              <input id="f_grp" placeholder="เลือกกลุ่มสินค้า" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการกลุ่มสินค้า">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div>
             <label for="f_type">ประเภท</label>
-            <input id="f_type" placeholder="เลือกประเภท" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_type">
+              <input id="f_type" placeholder="เลือกประเภท" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการประเภท">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div>
             <label for="f_brand">ยี่ห้อ</label>
-            <input id="f_brand" placeholder="เลือกยี่ห้อ" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_brand">
+              <input id="f_brand" placeholder="เลือกยี่ห้อ" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการยี่ห้อ">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div>
             <label for="f_model">รุ่น (Series)</label>
-            <input id="f_model" placeholder="เลือกรุ่น" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_model">
+              <input id="f_model" placeholder="เลือกรุ่น" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการรุ่น">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div class="col-span-2">
             <label for="f_prod">รหัสสินค้า / BTU <span class="req">*</span></label>
-            <input id="f_prod" placeholder="คลิกลูกศรเลือก หรือพิมพ์รหัสสินค้า / BTU" autocomplete="off">
+            <div class="combo-wrap" data-combo="f_prod">
+              <input id="f_prod" placeholder="กดลูกศร ⌄ เพื่อเลือกรหัสสินค้า / BTU หรือพิมพ์ค้นหา" autocomplete="off">
+              <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการรหัสสินค้า">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="combo-menu"></div>
+            </div>
           </div>
           <div class="col-span-2">
             <label for="f_qty">จำนวน (เครื่อง / ชิ้น)</label>
@@ -317,7 +373,7 @@
         </div>
       </div>
 
-      <!-- คง datalist ไว้เผื่อ app.js อ้างอิง ID แต่ตัว input จะใช้ระบบลูกศรชี้ลงแบบใหม่แทน -->
+      <!-- คง datalist ไว้ไม่ให้ app.js error -->
       <datalist id="dl_block"></datalist>
       <datalist id="dl_shelf"></datalist>
       <datalist id="dl_grp"></datalist>
@@ -339,26 +395,24 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
-  <!-- โหลด data.js สดใหม่อัตโนมัติทุกครั้งโดยไม่ติดแคชเดิม -->
+  <!-- โหลด data.js และ app.js แบบบังคับเวอร์ชันใหม่สดเสมอ -->
   <script>
-    document.write('<script src="data.js?v=' + Math.floor(Date.now() / 60000) + '"><\/script>');
+    var _ver = Math.floor(Date.now() / 30000);
+    document.write('<script src="data.js?v=' + _ver + '"><\/script>');
+    document.write('<script src="app.js?v=' + _ver + '"><\/script>');
   </script>
-  <script src="app.js?v=20261226-v4"></script>
 
-  <!-- ระบบลูกศรชี้ลง Custom Dropdown: กดลูกศรแล้วโชว์ตัวเลือกครบทุกตัวเสมอ ไม่ต้องลบข้อความเก่าก่อน -->
+  <!-- ระบบควบคุมปุ่มลูกศรชี้ลงให้กางข้อมูลทุกตัวเลือกได้ทันที -->
   <script>
-    (function () {
+    window.addEventListener("load", function () {
       var D = window.WAREHOUSE_DATA;
       if (!D) {
-        alert("⚠️ โหลดข้อมูล data.js ไม่สำเร็จ! กรุณาเช็กไฟล์ data.js บน GitHub ว่าลบโค้ดเก่าออกหมดก่อนวาง และมี }; ปิดท้ายบรรทัดสุดท้ายครบถ้วน");
+        alert("⚠️ โหลดข้อมูล data.js ไม่สำเร็จ! กรุณาเช็กไฟล์ data.js บน GitHub ว่าไม่มีวงเล็บตกหล่น และมี }; ปิดท้ายบรรทัดสุดท้าย");
         return;
       }
 
       var elWh    = document.getElementById("f_wh");
       var elBlock = document.getElementById("f_block");
-      var elShelf = document.getElementById("f_shelf");
-      var elGrp   = document.getElementById("f_grp");
-      var elType  = document.getElementById("f_type");
       var elBrand = document.getElementById("f_brand");
       var elModel = document.getElementById("f_model");
       var elProd  = document.getElementById("f_prod");
@@ -386,7 +440,6 @@
         return out;
       }
 
-      // ฟังก์ชันดึงข้อมูลตัวเลือกทั้งหมดของแต่ละช่องแบบสดๆ
       var providers = {
         f_block: function () {
           var wh = elWh ? elWh.value : "";
@@ -403,7 +456,6 @@
         f_model: function () {
           var bKey = findKey(D.MODELS || {}, elBrand ? elBrand.value : "");
           if (bKey) return D.MODELS[bKey] || [];
-          // ถ้ายังไม่เลือกยี่ห้อ โชว์รุ่นทั้งหมดให้เลือกได้เลย
           var allM = [];
           Object.keys(D.MODELS || {}).forEach(function (k) { allM = allM.concat(D.MODELS[k]); });
           return uniqueList(allM);
@@ -413,14 +465,12 @@
           var m = elModel ? elModel.value.trim() : "";
           var prodsObj = D.PRODUCTS || {};
 
-          // 1) ถ้าระบุทั้งยี่ห้อและรุ่น ดึงสินค้าของ ยี่ห้อ|รุ่น นั้น
           if (b && m) {
             var pKey = findKey(prodsObj, b + "|" + m);
             if (pKey && prodsObj[pKey] && prodsObj[pKey].length) {
               return prodsObj[pKey];
             }
           }
-          // 2) ถ้าเลือกเฉพาะยี่ห้อ (หรือรุ่นนั้นไม่มีสินค้าย่อย) โชว์สินค้าทั้งหมดของยี่ห้อนั้น
           if (b) {
             var bLower = b.toLowerCase();
             var brandProds = [];
@@ -431,7 +481,6 @@
             });
             if (brandProds.length) return uniqueList(brandProds);
           }
-          // 3) ถ้าเลือกเฉพาะรุ่น แต่ยังไม่เลือกยี่ห้อ
           if (m) {
             var mLower = m.toLowerCase();
             var modelProds = [];
@@ -443,185 +492,149 @@
             });
             if (modelProds.length) return uniqueList(modelProds);
           }
-          // 4) ถ้ายังไม่เลือกทั้งยี่ห้อและรุ่น โชว์สินค้าทั้งหมดในฐานข้อมูล
           var allP = [];
           Object.keys(prodsObj).forEach(function (k) { allP = allP.concat(prodsObj[k] || []); });
           return uniqueList(allP);
         }
       };
 
-      var allCombos = [];
+      var wraps = Array.prototype.slice.call(document.querySelectorAll(".combo-wrap[data-combo]"));
 
-      function closeAllCombos(exceptWrap) {
-        allCombos.forEach(function (w) {
-          if (w !== exceptWrap) w.classList.remove("open");
+      function closeAll(except) {
+        wraps.forEach(function (w) {
+          if (w !== except) w.classList.remove("open");
         });
       }
 
-      function attachCombo(input, getItems, onPicked) {
-        if (!input) return;
-        // ถอด attribute list เดิมของเบราว์เซอร์ออกเพื่อไม่ให้ตีกันและไม่โดนบังคับซ่อนตัวเลือก
+      wraps.forEach(function (wrap) {
+        var fieldId = wrap.getAttribute("data-combo");
+        var input = wrap.querySelector("input");
+        var btn = wrap.querySelector(".combo-arrow");
+        var menu = wrap.querySelector(".combo-menu");
+        var getItems = providers[fieldId] || function () { return []; };
+
+        if (!input || !btn || !menu) return;
         input.removeAttribute("list");
 
-        var wrap = document.createElement("div");
-        wrap.className = "combo-wrap";
-        input.parentNode.insertBefore(wrap, input);
-        wrap.appendChild(input);
-
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "combo-arrow";
-        btn.tabIndex = -1;
-        btn.title = "คลิกเพื่อดูตัวเลือกทั้งหมด";
-        btn.setAttribute("aria-label", "แสดงตัวเลือกทั้งหมด");
-        btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>';
-        wrap.appendChild(btn);
-
-        var menu = document.createElement("div");
-        menu.className = "combo-menu";
-        wrap.appendChild(menu);
-
-        allCombos.push(wrap);
-
-        // showAll = true คือโชว์ครบทุกตัวโดยไม่สนข้อความที่ค้างอยู่ในช่อง
         function renderMenu(showAll) {
           var items = getItems() || [];
           var q = showAll ? "" : input.value.trim().toLowerCase();
-          var filtered = q
+          var list = q
             ? items.filter(function (it) { return String(it).toLowerCase().indexOf(q) !== -1; })
             : items;
 
-          // ถ้ากรองแล้วไม่เจออะไรแต่ผู้ใช้อยากกดดู ให้โชว์ทั้งหมดแทน
-          if (!filtered.length && showAll) filtered = items;
+          if (!list.length && showAll) list = items;
 
           menu.innerHTML = "";
-          if (!filtered.length) {
+          if (!list.length) {
             var empty = document.createElement("div");
             empty.className = "combo-empty";
-            empty.textContent = "ไม่มีรายการตัวเลือก (พิมพ์เพิ่มเองได้เลย)";
+            empty.textContent = "ไม่มีรายการตัวเลือก (พิมพ์เพิ่มเองได้)";
             menu.appendChild(empty);
             return;
           }
 
-          var currentVal = input.value.trim();
+          var cur = input.value.trim();
           var activeEl = null;
 
-          filtered.forEach(function (val) {
-            var div = document.createElement("div");
-            div.className = "combo-item" + (val === currentVal ? " active" : "");
-            div.textContent = val;
-            if (val === currentVal) activeEl = div;
+          list.forEach(function (val) {
+            var item = document.createElement("div");
+            item.className = "combo-item" + (val === cur ? " active" : "");
+            item.textContent = val;
+            if (val === cur) activeEl = item;
 
-            div.addEventListener("mousedown", function (e) {
-              e.preventDefault(); // กัน input blur ก่อนเลือกเสร็จ
+            item.addEventListener("mousedown", function (e) {
+              e.preventDefault();
               input.value = val;
               wrap.classList.remove("open");
               input.dispatchEvent(new Event("input", { bubbles: true }));
               input.dispatchEvent(new Event("change", { bubbles: true }));
-              if (onPicked) onPicked(val);
+              handleCascade(fieldId, val);
             });
-            menu.appendChild(div);
+            menu.appendChild(item);
           });
 
           if (activeEl) {
-            setTimeout(function () {
-              activeEl.scrollIntoView({ block: "nearest" });
-            }, 0);
+            setTimeout(function () { activeEl.scrollIntoView({ block: "nearest" }); }, 0);
           }
         }
 
-        // กดปุ่มลูกศรชี้ลง -> โชว์ทุกตัวเลือกทั้งหมดเสมอ!
-        btn.addEventListener("mousedown", function (e) {
+        btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
-          var isOpen = wrap.classList.contains("open");
-          closeAllCombos(wrap);
-          if (isOpen) {
+          var opened = wrap.classList.contains("open");
+          closeAll(wrap);
+          if (opened) {
             wrap.classList.remove("open");
           } else {
             renderMenu(true);
             wrap.classList.add("open");
-            input.focus();
           }
         });
 
-        // คลิกที่ช่อง input -> โชว์ทุกตัวเลือกทั้งหมดทันทีเช่นกัน
         input.addEventListener("click", function (e) {
           e.stopPropagation();
-          closeAllCombos(wrap);
+          closeAll(wrap);
           renderMenu(true);
           wrap.classList.add("open");
         });
 
-        // เวลาพิมพ์คีย์บอร์ด -> กรองตามคำที่พิมพ์ช่วยให้หาไวขึ้น
         input.addEventListener("input", function () {
-          closeAllCombos(wrap);
+          closeAll(wrap);
           renderMenu(false);
           wrap.classList.add("open");
         });
 
-        // กดปุ่มลูกศรลงที่คีย์บอร์ด -> กางตัวเลือกทั้งหมด
         input.addEventListener("keydown", function (e) {
-          if (e.key === "ArrowDown" && !wrap.classList.contains("open")) {
+          if (e.key === "ArrowDown") {
             renderMenu(true);
             wrap.classList.add("open");
           } else if (e.key === "Escape") {
             wrap.classList.remove("open");
           }
         });
+      });
+
+      function handleCascade(fieldId, pickedVal) {
+        if (fieldId === "f_brand") {
+          var bKey = findKey(D.MODELS || {}, pickedVal);
+          var models = bKey ? (D.MODELS[bKey] || []) : [];
+          if (elModel && elModel.value && models.indexOf(elModel.value.trim()) === -1) {
+            elModel.value = "";
+            if (elProd) elProd.value = "";
+          }
+        } else if (fieldId === "f_model") {
+          if (elBrand && !elBrand.value.trim()) {
+            Object.keys(D.MODELS || {}).some(function (bName) {
+              if ((D.MODELS[bName] || []).indexOf(pickedVal) !== -1) {
+                elBrand.value = bName;
+                return true;
+              }
+              return false;
+            });
+          }
+          var prods = providers.f_prod();
+          if (elProd && elProd.value && prods.length && prods.indexOf(elProd.value.trim()) === -1) {
+            elProd.value = "";
+          }
+        }
       }
 
-      // ติดตั้งปุ่มลูกศรให้ครบทุกช่อง พร้อมล้างค่าลูกข่ายอัตโนมัติเมื่อเปลี่ยนยี่ห้อหรือรุ่น
-      attachCombo(elBlock, providers.f_block);
-      attachCombo(elShelf, providers.f_shelf);
-      attachCombo(elGrp,   providers.f_grp);
-      attachCombo(elType,  providers.f_type);
-
-      attachCombo(elBrand, providers.f_brand, function (pickedBrand) {
-        var bKey = findKey(D.MODELS || {}, pickedBrand);
-        var validModels = bKey ? (D.MODELS[bKey] || []) : [];
-        if (elModel && elModel.value && validModels.indexOf(elModel.value.trim()) === -1) {
-          elModel.value = "";
-          if (elProd) elProd.value = "";
-        }
-      });
-
-      attachCombo(elModel, providers.f_model, function (pickedModel) {
-        // ถ้ายี่ห้อยังว่างอยู่ แต่เลือกรุ่นก่อน ให้เติมยี่ห้อให้อัตโนมัติ
-        if (elBrand && !elBrand.value.trim()) {
-          Object.keys(D.MODELS || {}).some(function (brandName) {
-            if ((D.MODELS[brandName] || []).indexOf(pickedModel) !== -1) {
-              elBrand.value = brandName;
-              return true;
-            }
-            return false;
-          });
-        }
-        var validProds = providers.f_prod();
-        if (elProd && elProd.value && validProds.length && validProds.indexOf(elProd.value.trim()) === -1) {
-          elProd.value = "";
-        }
-      });
-
-      attachCombo(elProd, providers.f_prod);
-
-      // เปลี่ยนโกดัง -> ล้างช่องล็อคถ้าล็อคนั้นไม่อยู่ในโกดังที่เลือกใหม่
       if (elWh) {
         elWh.addEventListener("change", function () {
-          var validBlocks = providers.f_block();
-          if (elBlock && elBlock.value && validBlocks.indexOf(elBlock.value.trim()) === -1) {
+          var blocks = providers.f_block();
+          if (elBlock && elBlock.value && blocks.indexOf(elBlock.value.trim()) === -1) {
             elBlock.value = "";
           }
         });
       }
 
-      // คลิกพื้นที่ว่างข้างนอก -> ปิดเมนูตัวเลือก
-      document.addEventListener("mousedown", function (e) {
+      document.addEventListener("click", function (e) {
         if (!e.target.closest(".combo-wrap")) {
-          closeAllCombos(null);
+          closeAll(null);
         }
       });
-    })();
+    });
   </script>
 </body>
 </html>
