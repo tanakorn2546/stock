@@ -152,6 +152,93 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Toshiba|Inverter": [
+      "RAS-10B2KCVG-T 9200 BTU (ท่อ 2/3)",
+      "RAS-13B2KCVG-T 12000 BTU (ท่อ 2/3)",
+      "RAS-16B2KCVG-T 15000 BTU (ท่อ 2/4)",
+      "RAS-18B2KCVG-T 18000 BTU (ท่อ 2/4)",
+      "RAS-24B2KCVG-T 20400 BTU (ท่อ 2/4)"
+    ],
+    "Toshiba|Magic Cool Plus (Fix Speed)": [
+      "RAS-10S4KG-T 9000 BTU (ท่อ Carrier 2/3)",
+      "RAS-13S4KG-T 12000 BTU (ท่อ Carrier 2/3)",
+      "RAS-18S4KG-T 18000 BTU (ท่อ Carrier 2/4)",
+      "RAS-24S4KG-T 24000 BTU (ท่อ Carrier 2/5)"
+    ],
+    "TCL|WDX Series Elite AI (Inverter)": [
+      "T-WDX10 9500 BTU",
+      "T-WDX13 12510 BTU",
+      "T-WDX19 18940 BTU",
+      "T-WDX25 24200 BTU"
+    ],
+    "TCL|XAL (Inverter)": [
+      "WDP 19 17212 BTU",
+      "XA 13 12000 BTU",
+      "XA 19 17757 BTU",
+      "XAL 09 9000 BTU",
+      "XAL 12 12000 BTU",
+      "XAL 18 17810 BTU",
+      "XAL 19 18000 BTU",
+      "XAL24CH2 24200 BTU"
+    ],
+    "TCL|BreezeIN (Inverter WiFi)": [
+      "TAC-BR19CSV/TB 18400 BTU"
+    ],
+    "TCL|BreezeIN Premium (Inverter WiFi)": [
+      "TAC-PRO09PE 9895 BTU",
+      "TAC-PRO12PE 12283 BTU",
+      "TAC-PRO18PE 18425 BTU",
+      "TAC-PRO24PE 23884 BTU"
+    ],
+    "TCL|F1 (Inverter)": [
+      "T-F1R30C 30926 BTU",
+      "TAC-SA30CSV/ZB 30000 BTU"
+    ],
+    "TCL|Fresh in 2.0 (Inverter WiFi)": [
+      "TAC-09CSD2 10000 BTU",
+      "TAC-12CSD2 12200 BTU ไม่มีกล่องคอยล์ร้อน"
+    ],
+    "TCL|iFFALCON (Inverter)": [
+      "IFAC-EL09CSV/EB 9200 BTU",
+      "IFAC-EL12CSV/EB 12300 BTU",
+      "IFAC-EL18CSV/EB 18106 BTU",
+      "IFAC-EL24CSV/EB 23900 BTU"
+    ],
+    "TCL|MFS Series Miracle (Fix Speed)": [
+      "MFS10 9000 BTU",
+      "MFS13 12520 BTU",
+      "MFS19 18603 BTU",
+      "MFS26 25350 BTU"
+    ],
+    "TCL|SaveIN (Inverter)": [
+      "TAC-SA13CSV/ZB 12300 BTU"
+    ],
+    "TCL|T-PRO S (Inverter WiFi)": [
+      "T-PROS10 10350 BTU",
+      "T-PROS13 12410 BTU",
+      "T-PROS19 18500 BTU",
+      "T-PROS25 24010 BTU"
+    ],
+    "TCL|T-PRO WD ★ (Inverter WiFi)": [
+      "T-PRO WD10 9530 BTU",
+      "T-PRO WD13 12560 BTU",
+      "T-PRO WD19 19050 BTU",
+      "T-PRO WD25 24230 BTU",
+      "TAC-PRO19PI 17438 BTU"
+    ],
+    "TCL|VoxIN Series (Inverter WiFi)": [
+      "T-VOXIN10S 9212 BTU",
+      "T-VOXIN13S 12283 BTU",
+      "T-VOXIN19S 18425 BTU",
+      "T-VOXIN25S 24225 BTU"
+    ],
+    "Samsung|Eco (Inverter)": [
+      "AR10 9000 BTU",
+      "AR13 12000 BTU",
+      "AR15 15000 BTU",
+      "AR18 18000 BTU",
+      "AR24 24000 BTU"
+    ],
     "Saijo Denki|PM 2.5 Killer (FixSpeed)": [
       "PM 2.5 Killer FixSpeed-12 12770 BTU",
       "PM 2.5 Killer FixSpeed-18 19075 BTU",
