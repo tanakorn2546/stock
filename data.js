@@ -152,6 +152,26 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "LG|IKR Series (Inverter)": [
+      "IKR11 9200 BTU",
+      "IKR13 12000 BTU",
+      "IKR18 18000 BTU",
+      "IKR24 21200 BTU"
+    ],
+    "LG|ISB Series (Inverter)": [
+      "ISB13 11942 BTU",
+      "ISB18 18084 BTU",
+      "ISB24 23885 BTU"
+    ],
+    "LG|ISC Series (Inverter)": [
+      "ISC10 9000 BTU",
+      "ISC18 18000 BTU",
+      "ISC24 24000 BTU"
+    ],
+    "LG|S Series (Inverter)": [
+      "S3NQ12SJ310 11942 BTU",
+      "S3NQ18SJ510 18084 BTU"
+    ],
     "Haier|CQ Series (Fix Speed)": [
       "10CQRC 9200 BTU",
       "10CQRD 9200 BTU",
