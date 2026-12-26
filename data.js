@@ -152,6 +152,33 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Haier|CQ Series (Fix Speed)": [
+      "10CQRC 9200 BTU",
+      "10CQRD 9200 BTU",
+      "13CQRC 12000 BTU (ท่อ 6.35 / 9.52)",
+      "13CQRD 12000 BTU",
+      "18CQRC 18000 BTU (ท่อ 6.35 / 12.7)",
+      "18CQRD 17000 BTU (ท่อ 6.35 / 12.7)",
+      "24CQRC 24200 BTU",
+      "24CQRD 24200 BTU (ท่อ 6.35 / 15.88)"
+    ],
+    "Haier|QEM Series (Fix Speed)": [
+      "EH-09QEM 9200 BTU (ท่อ 6.35 / 9.52)",
+      "EH-12QEM 12000 BTU (ท่อ 6.35 / 9.52)"
+    ],
+    "Haier|VQ Series (Inverter)": [
+      "09VQAC 9200 BTU",
+      "12VQAC 12300 BTU (ท่อ 6.35 / 9.52)",
+      "12VQEC 12000 BTU",
+      "15VQAC 14700 BTU (ท่อ6.35 / 9.52)",
+      "18VQAC 18000 BTU (ท่อ 6.35 / 12.7)",
+      "18VQEC 18000 BTU",
+      "18VQMC 18000 BTU",
+      "24VQAC 23200 BTU (ท่อ 6.35 / 12.7)",
+      "30VQAC 30000 BTU (ท่อ 6.35 / 15.88)",
+      "36VQAC 36000 BTU (ท่อ 9.52 / 15.88)"
+    ],
+    "Haier|VRWA Series (Inverter)": [],
     "Daikin|FAVF (Inverter)": [
       "FAVF30 XV2S 30000BTU (ไม่แถมท่อ)",
       "FAVF36 UV2S 36000 BTU",
