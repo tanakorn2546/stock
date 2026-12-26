@@ -152,6 +152,73 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Mitsubishi Electric|GZ Series (Inverter)": [
+      "MSY-GZ09VF 9554 BTU",
+      "MSY-GZ13 12624 BTU",
+      "MSY-GZ15VF 14330 BTU",
+      "MSY-GZ18VF 17742 BTU",
+      "MSY-GZ24VF 22519 BTU",
+      "MSY-GZ30VF 27978 BTU"
+    ],
+    "Mitsubishi Electric|JY Series (Inverter)": [
+      "MSY-JY36VF 36167 BTU",
+      "MSY-JZ24VF 22519 BTU"
+    ],
+    "Mitsubishi Electric|KA Series (Inverter)": [
+      "MSY-KA09VF 9212 BTU (ท่อนอก 2/3)",
+      "MSY-KA13VF 12283 BTU (ท่อนอก 2/3)",
+      "MSY-KA15VF 15013 BTU (ท่อนอก 2/3)",
+      "MSY-KA18VF 17742 BTU (ท่อนอก 2/4)",
+      "MSY-KA24VF 21154 BTU (ท่อนอก 2/4)"
+    ],
+    "Mitsubishi Electric|KY Series HAPPY (Inverter)": [
+      "MSY-KY09 9200 BTU (ท่อ 2/3)",
+      "MSY-KY13 12283 BTU (ท่อ 2/3)",
+      "MSY-KY15 15013 BTU (ท่อ 2/3)",
+      "MSY-KY18 17742 BTU (ท่อ 2/4)",
+      "MSY-KY24 22519 BTU (ท่อ 2/4)"
+    ],
+    "Mitsubishi Electric|XY Series (Inverter)": [
+      "MSY-XY13VF 12624 BTU (ท่อ 2/3)"
+    ],
+    "Midea|Celest Series (Inverter)": [
+      "MSCE-10CRFN8 9360 BTU",
+      "MSCE-13CRFN8 12000 BTU",
+      "MSCE-19CRFN8 18000 BTU",
+      "MSCE-25CRFN8 24000 BTU"
+    ],
+    "Midea|ECO EASY 2 (Inverter)": [
+      "MSAF09 CRDN 9040 BTU",
+      "MSAF12 CRDN 12350 BTU",
+      "MSAF18 CRDN 17500 BTU",
+      "MSAF24 CRDN 22000 BTU (ท่อ2/4)"
+    ],
+    "Midea|ICY EASY (Inverter)": [
+      "MSEPC-18CRF-F1 18000 BTU (ท่อ2/3)"
+    ],
+    "Midea|mPro EASY (Inverter)": [
+      "MSEPB-09CRFN8 8800 BTU (ท่อ2/3)",
+      "MSEPB-12CRFN8-QD3W 12000 BTU"
+    ],
+    "Midea|NUMEN Series (Inverter)": [
+      "MSNE-10CRFN8 9360 BTU(ท่อ2/3)",
+      "MSNE-13CRFN8 12000 BTU(ท่อ2/3)",
+      "MSNE-19CRFN8 18000 BTU(2/4)",
+      "MSNE-22CRFN8 22000 BTU(2/4)",
+      "MSNE-25CRFN8 24566 BTU(ท่อ2/4)"
+    ],
+    "Midea|Storm Easy (Fix Speed)": [
+      "MSVG09 9500 BTU",
+      "MSVG12 126000 BTU",
+      "MSVG18 183000 BTU",
+      "MSVG24 24700 BTU"
+    ],
+    "Midea|TORNADO EASY (Fix Speed)": [
+      "MSAG 09 CRN8 9300 BTU (ท่อ2/3)",
+      "MSAG 12 CRN8 12300 BTU(2/4)",
+      "MSAG 18 CRN8 18200 BTU(2/4)",
+      "MSAG 24 CRN8 25000 BTU(2/4)"
+    ],
     "LG|IKR Series (Inverter)": [
       "IKR11 9200 BTU",
       "IKR13 12000 BTU",
