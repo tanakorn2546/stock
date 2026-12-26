@@ -152,6 +152,62 @@ window.WAREHOUSE_DATA = {
 
   // 8. สินค้า (ผูกตาม ยี่ห้อ|รุ่น)
   PRODUCTS: {
+    "Saijo Denki|PM 2.5 Killer (FixSpeed)": [
+      "PM 2.5 Killer FixSpeed-12 12770 BTU",
+      "PM 2.5 Killer FixSpeed-18 19075 BTU",
+      "PM 2.5 Killer FixSpeed-25 25498 BTU"
+    ],
+    "Saijo Denki|PM 2.5 Killer (Inverter)": [
+      "PM2.5 KILLER INVERTER -12 12744 BTU",
+      "PM2.5 KILLER INVERTER -18 19474 BTU",
+      "PM2.5 KILLER INVERTER -25 25425 BTU"
+    ],
+    "Saijo Denki|Smart Cool SWG (FixSpeed)": [
+      "SWG12 12000 BTU",
+      "SWG18 18000 BTU",
+      "SWG25 25000 BTU"
+    ],
+    "Saijo Denki|Turbo A.P.S. (Fix Speed)": [
+      "Turbo APS30 30000 BTU",
+      "Turbo APS36 36000 BTU"
+    ],
+    "Mitsubishi Heavy Duty|CXV (Fix Speed)": [
+      "SRK10 CXV 9175 BTU (ท่อ 2/3)",
+      "SRK13 CXV 12262 BTU (ท่อ 2/4)",
+      "SRK15 CXV 14457 BTU (ท่อ 2/4)",
+      "SRK18 CXV 18447 BTU (ท่อ 2/5)",
+      "SRK24 CXV 25249 BTU (ท่อ 2/5)"
+    ],
+    "Mitsubishi Heavy Duty|CYV (Fix Speed)": [
+      "DXK24CYV 25350 BTU (ท่อนอก 2/5)",
+      "SRK10CYV 9200 BTU (ท่อนอก 2/3)",
+      "SRK13CYV 12350 BTU (ท่อนอก 2/4)",
+      "SRK15CYV 14580 BTU (ท่อนอก 2/4)",
+      "SRK18CYV 18600 BTU (ท่อนอก 2/5)",
+      "SRK24CYV 25300 BTU (ท่อนอก 2/5)"
+    ],
+    "Mitsubishi Heavy Duty|YA-W1 Series FUYU (Inverter)": [
+      "SRK 100 YA-W1 35211 BTU (ท่อนอก 2/5)"
+    ],
+    "Mitsubishi Heavy Duty|YYM Series HARU (Inverter)": [
+      "SRK10 YYM 9575 BTU (ท่อนอก 2/3)",
+      "SRK13 YYM 12171 BTU (ท่อนอก 2/3)",
+      "SRK15 YYM 15385 BTU (ท่อนอก 2/4)",
+      "SRK18 YYM 18086 BTU (ท่อนอก 2/4)",
+      "SRK24 YYM 24225 BTU (ท่อนอก 2/4)"
+    ],
+    "Mitsubishi Heavy Duty|YYP Series HOSHI (Inverter)": [
+      "SRK10YYP-W1 9492 BTU (ท่อนอก 2/3)",
+      "SRK13YYP-W1 12369 BTU (ท่อนอก 2/3)",
+      "SRK15YYP-W1 15297 BTU (ท่อนอก 2/4)"
+    ],
+    "Mitsubishi Heavy Duty|YYS Series YUKI (Inverter)": [
+      "SRK10YYS 9633 BTU (ท่อนอก 2/3)",
+      "SRK13YYS 12406 BTU (ท่อนอก 2/3)",
+      "SRK15YYS 15640 BTU (ท่อนอก 2/4)",
+      "SRK18YYS 18244 BTU (ท่อนอก 2/4)",
+      "SRK24YYS 24215 BTU (ท่อนอก 2/4)"
+    ],
     "Mitsubishi Electric|GZ Series (Inverter)": [
       "MSY-GZ09VF 9554 BTU",
       "MSY-GZ13 12624 BTU",
