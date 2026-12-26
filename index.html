@@ -12,9 +12,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261226-v5">
+  <link rel="stylesheet" href="styles.css?v=20261226-v6">
   <style>
-    /* ปุ่มลูกศรชี้ลงเหมือนช่อง "โกดัง" สำหรับทุกช่องในหน้าต่างเพิ่มสินค้า */
+    /* ปุ่มลูกศรชี้ลง & เมนูตัวเลือกรองรับทั้งคอมพิวเตอร์และมือถือ (Touch-friendly) */
     .combo-wrap {
       position: relative;
       display: block;
@@ -22,16 +22,17 @@
     }
     .combo-wrap > input {
       width: 100% !important;
-      padding-right: 38px !important;
+      padding-right: 42px !important;
       box-sizing: border-box;
     }
     .combo-arrow {
       position: absolute !important;
-      right: 4px !important;
+      right: 2px !important;
       top: 50% !important;
       transform: translateY(-50%) !important;
-      width: 32px !important;
-      height: 32px !important;
+      width: 40px !important;
+      height: calc(100% - 4px) !important;
+      max-height: 42px !important;
       min-height: 0 !important;
       padding: 0 !important;
       margin: 0 !important;
@@ -43,8 +44,10 @@
       display: flex !important;
       align-items: center !important;
       justify-content: center !important;
-      border-radius: 8px !important;
+      border-radius: 10px !important;
       z-index: 3;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       transition: background 0.15s, color 0.15s;
     }
     [data-theme="dark"] .combo-arrow,
@@ -52,13 +55,14 @@
       color: #cbd5e1;
     }
     .combo-arrow:hover,
+    .combo-arrow:active,
     .combo-wrap.open .combo-arrow {
       background: rgba(37, 99, 235, 0.12) !important;
       color: #2563eb !important;
     }
     .combo-arrow svg {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       pointer-events: none;
       transition: transform 0.18s ease;
     }
@@ -72,13 +76,21 @@
       right: 0;
       max-height: 220px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 12px;
-      box-shadow: 0 14px 32px -6px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 14px 34px -6px rgba(15, 23, 42, 0.28);
       z-index: 99999;
-      padding: 5px;
+      padding: 6px;
       display: none;
+    }
+    /* ถ้ารายการอยู่ชิดขอบล่างจอ ให้เด้งขึ้นด้านบนอัตโนมัติ */
+    .combo-wrap.drop-up .combo-menu {
+      top: auto;
+      bottom: calc(100% + 4px);
+      box-shadow: 0 -12px 32px -6px rgba(15, 23, 42, 0.25);
     }
     [data-theme="dark"] .combo-menu,
     body.dark .combo-menu {
@@ -90,12 +102,15 @@
       display: block;
     }
     .combo-item {
-      padding: 9px 12px;
-      font-size: 0.93rem;
-      line-height: 1.35;
+      padding: 10px 12px;
+      font-size: 0.94rem;
+      line-height: 1.4;
       border-radius: 8px;
       cursor: pointer;
       color: #0f172a;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
       transition: background 0.1s;
       word-break: break-word;
     }
@@ -104,23 +119,47 @@
       color: #f1f5f9;
     }
     .combo-item:hover,
+    .combo-item:active,
     .combo-item.active {
       background: #eff6ff;
       color: #1d4ed8;
       font-weight: 600;
     }
     [data-theme="dark"] .combo-item:hover,
+    [data-theme="dark"] .combo-item:active,
     [data-theme="dark"] .combo-item.active,
     body.dark .combo-item:hover,
+    body.dark .combo-item:active,
     body.dark .combo-item.active {
-      background: rgba(59, 130, 246, 0.25);
+      background: rgba(59, 130, 246, 0.28);
       color: #93c5fd;
     }
     .combo-empty {
-      padding: 10px 12px;
-      font-size: 0.86rem;
+      padding: 12px;
+      font-size: 0.88rem;
       color: #64748b;
       text-align: center;
+    }
+
+    /* ปรับแต่งพิเศษสำหรับจอมือถือ */
+    @media (max-width: 768px) {
+      /* ป้องกัน iOS Safari ซูมหน้าจอเองเวลาแตะช่อง input */
+      .modal-card input,
+      .modal-card select,
+      .search-box input {
+        font-size: 16px !important;
+      }
+      /* เพิ่มพื้นที่เลื่อนในหน้าต่าง Modal บนมือถือให้เมนูไม่ตกขอบ */
+      .modal-body {
+        padding-bottom: 140px !important;
+      }
+      .combo-item {
+        padding: 12px 14px;
+        font-size: 0.96rem;
+      }
+      .combo-menu {
+        max-height: 210px;
+      }
     }
   </style>
 </head>
@@ -269,7 +308,7 @@
     <span>เพิ่มสินค้า</span>
   </button>
 
-  <!-- หน้าต่าง Modal เพิ่มและแก้ไขสินค้า (ฝังปุ่มลูกศรชี้ลงในทุกช่องโดยตรง) -->
+  <!-- หน้าต่าง Modal / Mobile Bottom Sheet เพิ่มและแก้ไขสินค้า -->
   <div class="modal-backdrop" id="formModal" hidden>
     <form class="modal-card" id="form" onsubmit="return false">
       <div class="sheet-handle" aria-hidden="true"></div>
@@ -281,7 +320,7 @@
         <button type="button" class="btn-icon-round" id="cancelTop" aria-label="ปิดหน้าต่าง">✕</button>
       </div>
 
-      <div class="modal-body">
+      <div class="modal-body" id="modalBodyScroll">
         <div class="form-section-label">📍 พิกัดจัดเก็บ (Location)</div>
         <div class="grid-loc">
           <div class="col-full-mobile">
@@ -355,7 +394,7 @@
           <div class="col-span-2">
             <label for="f_prod">รหัสสินค้า / BTU <span class="req">*</span></label>
             <div class="combo-wrap" data-combo="f_prod">
-              <input id="f_prod" placeholder="กดลูกศร ⌄ เพื่อเลือกรหัสสินค้า / BTU หรือพิมพ์ค้นหา" autocomplete="off">
+              <input id="f_prod" placeholder="แตะลูกศร ⌄ เพื่อเลือก หรือพิมพ์ค้นหา" autocomplete="off">
               <button type="button" class="combo-arrow" tabindex="-1" aria-label="เปิดรายการรหัสสินค้า">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
               </button>
@@ -395,14 +434,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 
-  <!-- โหลด data.js และ app.js แบบบังคับเวอร์ชันใหม่สดเสมอ -->
+  <!-- โหลด data.js และ app.js แบบบังคับดึงข้อมูลสดใหม่เสมอ -->
   <script>
     var _ver = Math.floor(Date.now() / 30000);
     document.write('<script src="data.js?v=' + _ver + '"><\/script>');
     document.write('<script src="app.js?v=' + _ver + '"><\/script>');
   </script>
 
-  <!-- ระบบควบคุมปุ่มลูกศรชี้ลงให้กางข้อมูลทุกตัวเลือกได้ทันที -->
+  <!-- ระบบควบคุมปุ่มลูกศรชี้ลง รองรับทั้งเมาส์และนิ้วสัมผัสบนมือถือ (Mobile & Desktop) -->
   <script>
     window.addEventListener("load", function () {
       var D = window.WAREHOUSE_DATA;
@@ -416,6 +455,7 @@
       var elBrand = document.getElementById("f_brand");
       var elModel = document.getElementById("f_model");
       var elProd  = document.getElementById("f_prod");
+      var isTouchDevice = ("ontouchstart" in window) || (navigator.maxTouchPoints > 0);
 
       function findKey(obj, target) {
         if (!obj || !target) return null;
@@ -502,8 +542,27 @@
 
       function closeAll(except) {
         wraps.forEach(function (w) {
-          if (w !== except) w.classList.remove("open");
+          if (w !== except) {
+            w.classList.remove("open");
+            w.classList.remove("drop-up");
+          }
         });
+      }
+
+      // ปรับทิศทางเมนู & เลื่อนหน้าจอให้เห็นเมนูชัดเจนบนมือถือ
+      function adjustMenuPosition(wrap) {
+        wrap.classList.remove("drop-up");
+        if (isTouchDevice && window.innerWidth <= 768) {
+          setTimeout(function () {
+            wrap.scrollIntoView({ behavior: "smooth", block: "center" });
+          }, 80);
+        } else {
+          var rect = wrap.getBoundingClientRect();
+          var spaceBelow = window.innerHeight - rect.bottom;
+          if (spaceBelow < 230 && rect.top > 250) {
+            wrap.classList.add("drop-up");
+          }
+        }
       }
 
       wraps.forEach(function (wrap) {
@@ -515,6 +574,15 @@
 
         if (!input || !btn || !menu) return;
         input.removeAttribute("list");
+
+        function pickValue(val) {
+          input.value = val;
+          wrap.classList.remove("open");
+          wrap.classList.remove("drop-up");
+          input.dispatchEvent(new Event("input", { bubbles: true }));
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+          handleCascade(fieldId, val);
+        }
 
         function renderMenu(showAll) {
           var items = getItems() || [];
@@ -543,14 +611,20 @@
             item.textContent = val;
             if (val === cur) activeEl = item;
 
+            // บนคอมพิวเตอร์ใช้ mousedown เพื่อกัน input blur ก่อนเลือก
             item.addEventListener("mousedown", function (e) {
+              if (isTouchDevice) return;
               e.preventDefault();
-              input.value = val;
-              wrap.classList.remove("open");
-              input.dispatchEvent(new Event("input", { bubbles: true }));
-              input.dispatchEvent(new Event("change", { bubbles: true }));
-              handleCascade(fieldId, val);
+              pickValue(val);
             });
+
+            // บนมือถือใช้ click เพื่อให้ใช้นิ้วรูดเลื่อน (scroll) เมนูขึ้นลงได้โดยไม่เผลอกดเลือกทันที
+            item.addEventListener("click", function (e) {
+              e.preventDefault();
+              e.stopPropagation();
+              pickValue(val);
+            });
+
             menu.appendChild(item);
           });
 
@@ -559,24 +633,33 @@
           }
         }
 
+        function openDropdown(showAll) {
+          closeAll(wrap);
+          renderMenu(showAll);
+          wrap.classList.add("open");
+          adjustMenuPosition(wrap);
+        }
+
+        // แตะปุ่มลูกศร ⌄ -> กางตัวเลือกทั้งหมดทันที (บนมือถือจะซ่อนแป้นพิมพ์ไม่ให้บังจอ)
         btn.addEventListener("click", function (e) {
           e.preventDefault();
           e.stopPropagation();
           var opened = wrap.classList.contains("open");
-          closeAll(wrap);
           if (opened) {
             wrap.classList.remove("open");
+            wrap.classList.remove("drop-up");
           } else {
-            renderMenu(true);
-            wrap.classList.add("open");
+            if (isTouchDevice && document.activeElement === input) {
+              input.blur();
+            }
+            openDropdown(true);
           }
         });
 
+        // แตะที่ช่องข้อความ -> เปิดแป้นพิมพ์พิมพ์ค้นหาได้พร้อมกางรายการทั้งหมด
         input.addEventListener("click", function (e) {
           e.stopPropagation();
-          closeAll(wrap);
-          renderMenu(true);
-          wrap.classList.add("open");
+          openDropdown(true);
         });
 
         input.addEventListener("input", function () {
@@ -587,8 +670,7 @@
 
         input.addEventListener("keydown", function (e) {
           if (e.key === "ArrowDown") {
-            renderMenu(true);
-            wrap.classList.add("open");
+            openDropdown(true);
           } else if (e.key === "Escape") {
             wrap.classList.remove("open");
           }
@@ -629,6 +711,7 @@
         });
       }
 
+      // แตะพื้นที่ว่างด้านนอก -> ปิดเมนูตัวเลือกทั้งบนมือถือและคอม
       document.addEventListener("click", function (e) {
         if (!e.target.closest(".combo-wrap")) {
           closeAll(null);
